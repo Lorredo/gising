@@ -18,6 +18,8 @@ export type Settings = {
   ringtoneId: RingtoneId
   /** The "before your first trip" sheet has been shown. */
   introSeen: boolean
+  /** Android: the rider dismissed the "battery: Unrestricted" tip. */
+  batteryTipDismissed: boolean
 }
 
 export const SETTINGS_KEY = 'para-po:settings:v1'
@@ -26,13 +28,17 @@ export const DEFAULT_SETTINGS: Settings = {
   radiusM: RADIUS_DEFAULT_M,
   ringtoneId: DEFAULT_RINGTONE,
   introSeen: false,
+  batteryTipDismissed: false,
 }
 
 /** Reads saved settings, falling back field by field on anything invalid. */
 export function loadSettings(store: KeyValueStore = localStore): Settings {
   const raw = store.read(SETTINGS_KEY)
   if (typeof raw !== 'object' || raw === null) return DEFAULT_SETTINGS
-  const { radiusM, ringtoneId, introSeen } = raw as Record<string, unknown>
+  const { radiusM, ringtoneId, introSeen, batteryTipDismissed } = raw as Record<
+    string,
+    unknown
+  >
   return {
     radiusM:
       typeof radiusM === 'number' && Number.isFinite(radiusM)
@@ -42,6 +48,7 @@ export function loadSettings(store: KeyValueStore = localStore): Settings {
       ? ringtoneId
       : DEFAULT_SETTINGS.ringtoneId,
     introSeen: introSeen === true,
+    batteryTipDismissed: batteryTipDismissed === true,
   }
 }
 

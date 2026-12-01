@@ -142,6 +142,15 @@ export const copy = {
       "Let Para Po wake your screen when it's time to get off: allow full-screen notifications.",
     allow: 'Allow',
     openSettings: 'Open settings',
+    batteryTip:
+      "For reliable alarms, set Para Po's battery use to Unrestricted (Settings › Apps › Para Po › Battery). On Samsung, also keep it out of Sleeping apps.",
+    notNow: 'Not now',
+  },
+  diagnostics: {
+    title: 'Diagnostics',
+    hint: 'If something goes wrong, copy this and send it to the developer. It has no location data.',
+    copy: 'Copy diagnostics',
+    copied: 'Copied',
   },
   demo: {
     try: 'No ride right now? Try a demo ride',

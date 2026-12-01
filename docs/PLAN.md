@@ -9,18 +9,19 @@ This is the living plan for Para Po, a web-based destination alarm (PWA) for jee
 
 ## Status
 
-| Milestone                                      | Status                             |
-| ---------------------------------------------- | ---------------------------------- |
-| M0 Project setup and first deploy              | ✅ Done                            |
-| M1 Map, tap to set stop, radius circle         | ✅ Done                            |
-| M2 Destination search                          | ✅ Done                            |
-| M3 Live location, distance readout, demo ride  | ✅ Done                            |
-| M4 Geofence logic ("when to ring"), test-first | ✅ Done                            |
-| M5 Audio, vibration and alarm screen           | ✅ Done                            |
-| M6 Trip start/stop and screen wake lock        | ✅ Done                            |
-| M7 Installable PWA and offline app shell       | ✅ Done                            |
-| M8 Resilience and polish                       | ✅ Done                            |
-| M9 Real-ride field test and portfolio README   | 🟡 In progress: field test pending |
+| Milestone                                      | Status                              |
+| ---------------------------------------------- | ----------------------------------- |
+| M0 Project setup and first deploy              | ✅ Done                             |
+| M1 Map, tap to set stop, radius circle         | ✅ Done                             |
+| M2 Destination search                          | ✅ Done                             |
+| M3 Live location, distance readout, demo ride  | ✅ Done                             |
+| M4 Geofence logic ("when to ring"), test-first | ✅ Done                             |
+| M5 Audio, vibration and alarm screen           | ✅ Done                             |
+| M6 Trip start/stop and screen wake lock        | ✅ Done                             |
+| M7 Installable PWA and offline app shell       | ✅ Done                             |
+| M8 Resilience and polish                       | ✅ Done                             |
+| M9 Real-ride field test and portfolio README   | 🟡 In progress: field test pending  |
+| M10 Para Po for Android (Capacitor)            | ✅ Done: Samsung field test pending |
 
 ## Goals and constraints
 
@@ -205,12 +206,34 @@ From then on, each GPS fix goes to `geofence.evaluate()` (a pure function). When
 - [ ] **Waiting on you:** one real ride with the recorder on; the log is added as a fixture (trimmed for privacy)
 - [ ] **Waiting on you:** which phones and browsers Para Po has been tried on, to fill in the README's "verified" column
 
-## M10 (proposed): Para Po for Android
+### ✅ M10: Para Po for Android (Capacitor)
 
-- [ ] Capacitor wrapper around the same app (~90% shared code)
-- [ ] Background-location `LocationProvider` (Android foreground service)
-- [ ] Alarm-style local notification that rings with the screen locked
-- [ ] Ship as an APK on GitHub Releases ($0); Google Play is optional ($25 one-time)
+The website can't run with the screen locked. The Android app wraps the same code with Capacitor 8 and adds three native pieces.
+
+- [x] **A1 shell:**
+  - `android/` project (appId `io.github.lorredo.parapo`);
+  - `vite build --mode android` (no service worker);
+  - an app User-Agent for OSM/Nominatim;
+  - launcher, adaptive, round and status-bar icons plus splash screens, all from the same artwork.
+- [x] **A2 background location:** `createNativeProvider` (`@capacitor-community/background-geolocation`) runs a location foreground service. A demo ride also runs it (keep-alive), so screen-off behaviour is testable. The app lets the screen turn off, asks for notifications at Start trip, and its copy says "you can lock your phone".
+- [x] **A3 native alarm:** `ParaPoPlugin` (Java) provides:
+  - `MediaPlayer` with `USAGE_ALARM`, so it rings in silent mode, with an 8 s crescendo;
+  - repeating alarm vibration;
+  - a full-screen notification that wakes the screen and shows Para Po over the lock screen.
+
+  Ringtones are rendered to WAV from the same specs as the web tones. Android 14+'s full-screen permission is detected, with a one-tap path to the switch.
+
+- [x] **A4 reliability and release:**
+  - Samsung battery tip ("Unrestricted", keep out of Sleeping apps);
+  - Diagnostics panel with **Copy diagnostics** (no coordinates);
+  - signed release APK (key in `~/.para-po/`, never committed; version from `package.json`);
+  - CI builds the debug APK on every push;
+  - GitHub Release `v1.0.0-android`.
+- [x] Verified on an Android 16 emulator, with the ringer on silent:
+  - tracking kept running with the screen asleep;
+  - the alarm rang as `USAGE_ALARM`, woke the screen and showed over the lock screen;
+  - "I'm getting off" stopped the sound, the notification and the service.
+- [ ] **Waiting on you:** install the APK on the Samsung phone; run a demo ride locked in a pocket, Test alarm on silent, and one real ride with the recorder on. If anything misbehaves, paste **Copy diagnostics**.
 
 ## Stretch features (after the MVP)
 
@@ -274,6 +297,14 @@ Choices made during the build, and why.
 | M9   | Recorder folded under "Testing tools"                                             | Found by an end-to-end test: the extra checkbox pushed the panel to its height cap and shrank every rider's map to make room for a tester's option.                                                                                                                                 |
 | M9   | Tap the map at positions relative to its size in tests                            | A fixed y = 300 px tap broke when the map got shorter; relative positions follow the layout.                                                                                                                                                                                        |
 | M9   | README presents native as a plan, not a product                                   | There's no native version yet (the original brief assumed one); the comparison is written as the decision behind a proposed M10.                                                                                                                                                    |
+| M10  | Capacitor wrapping the same app, not a rewrite                                    | One codebase for the website and the Android app; only location, the alarm and permissions are native. The geofence, UI and ~380 tests are shared.                                                                                                                                  |
+| M10  | Native alarm via our own plugin, not `@capacitor/local-notifications`             | The standard plugin can't play at alarm volume, ring in silent mode, or wake the screen with a full-screen intent. About 200 lines of Java do exactly that.                                                                                                                         |
+| M10  | Give the alarm notification its own group                                         | Found on the emulator: Android auto-grouped it with the trip notification, flagged it `SILENT` as a group child, and then refused the full-screen intent, so the screen stayed dark.                                                                                                |
+| M10  | Render the native ringtones from the web's tone specs                             | Same sounds on both platforms, still original, with no audio files to license. Node 22 runs the TypeScript specs directly.                                                                                                                                                          |
+| M10  | Demo ride runs the foreground service in the app                                  | Makes the whole screen-locked path testable on an emulator without travelling.                                                                                                                                                                                                      |
+| M10  | Diagnostics panel instead of logcat                                               | The owner tests by installing APKs, so there's no access to Android logs; **Copy diagnostics** gives the same key facts (permissions, battery, GPS, trip state) without any location.                                                                                               |
+| M10  | Signing key outside the repo; CI builds debug only                                | A leaked key would let anyone publish "updates" to installed copies. Losing it means users must reinstall, so it must be backed up.                                                                                                                                                 |
+| M10  | Separate emulator (`ParaPo_Test`) for testing                                     | The existing Pixel 9a AVD stayed "unauthorized" for adb even after a cold boot (saved state inside the AVD). Creating a fresh one was non-destructive; wiping the existing one would have erased its data.                                                                          |
 
 ## Risks and mitigations
 

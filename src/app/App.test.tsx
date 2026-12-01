@@ -770,6 +770,7 @@ describe('App', () => {
         radiusM: 650,
         ringtoneId: 'bell',
         introSeen: false,
+        batteryTipDismissed: false,
       })
       first.unmount()
 

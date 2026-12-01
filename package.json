@@ -20,7 +20,8 @@
     "build:android": "tsc -b && vite build --mode android",
     "android:sync": "npm run build:android && cap sync android",
     "android:apk": "npm run android:sync && cd android && JAVA_HOME='/Applications/Android Studio.app/Contents/jbr/Contents/Home' ./gradlew assembleDebug",
-    "ringtones": "node scripts/render-ringtones.mjs"
+    "ringtones": "node scripts/render-ringtones.mjs",
+    "android:release": "npm run android:sync && cd android && JAVA_HOME='/Applications/Android Studio.app/Contents/jbr/Contents/Home' ./gradlew assembleRelease"
   },
   "dependencies": {
     "@capacitor-community/background-geolocation": "^1.3.2",

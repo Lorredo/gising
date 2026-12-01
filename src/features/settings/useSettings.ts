@@ -25,5 +25,16 @@ export function useSettings(store?: KeyValueStore) {
     [],
   )
 
-  return { ...settings, setRadiusM, setRingtoneId, markIntroSeen }
+  const dismissBatteryTip = useCallback(
+    () => setSettings((s) => ({ ...s, batteryTipDismissed: true })),
+    [],
+  )
+
+  return {
+    ...settings,
+    setRadiusM,
+    setRingtoneId,
+    markIntroSeen,
+    dismissBatteryTip,
+  }
 }

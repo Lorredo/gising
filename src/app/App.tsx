@@ -16,6 +16,7 @@ import {
 } from '../components/map/MapView'
 import { DestinationSearch } from '../components/search/DestinationSearch'
 import { SimPanel } from '../components/sim/SimPanel'
+import { DiagnosticsPanel } from '../components/diagnostics/DiagnosticsPanel'
 import { NativeSetupNotices } from '../components/native/NativeSetupNotices'
 import { InstallButton } from '../components/pwa/InstallButton'
 import { PwaNotices } from '../components/pwa/PwaNotices'
@@ -32,6 +33,7 @@ import { TripNotices } from '../components/trip/TripNotices'
 import { TripPanel } from '../components/trip/TripPanel'
 import { copy } from '../content/copy'
 import { useAlarm } from '../features/alarm/useAlarm'
+import type { DiagnosticsInput } from '../features/diagnostics/buildDiagnostics'
 import { useNativeStatus } from '../features/native/useNativeStatus'
 import { useGeolocationPermission } from '../features/location/useGeolocationPermission'
 import { useLocationTracking } from '../features/location/useLocationTracking'
@@ -327,6 +329,21 @@ export default function App({
       ? { user: fix, stop: destination, radiusM }
       : null
   const ringing = alarm.state.status === 'ringing' ? alarm.state : null
+  const diagnostics: DiagnosticsInput = {
+    version: __APP_VERSION__,
+    platform: isNative ? 'android' : 'web',
+    userAgent: navigator.userAgent,
+    native: nativeStatus,
+    locationStatus: location.status,
+    locationError: location.error,
+    lastFixAt: fix?.timestamp ?? null,
+    lastFixAccuracyM: fix?.accuracyM ?? null,
+    tripPhase: trip.phase,
+    geofenceStatus: trip.result?.state.status ?? null,
+    alarmStatus: alarm.state.status,
+    online,
+    recording: recorder.recording,
+  }
   // While a dialog is open, everything behind it is unreachable (inert).
   const modalOpen = ringing !== null || explainerFor !== null || introOpen
 
@@ -400,6 +417,8 @@ export default function App({
                   void nativeApi?.openFullScreenIntentSettings()
                 }
                 onOpenAppSettings={() => void nativeApi?.openAppSettings()}
+                batteryTipDismissed={settings.batteryTipDismissed}
+                onDismissBatteryTip={settings.dismissBatteryTip}
               />
               <PwaNotices
                 online={online}
@@ -473,7 +492,9 @@ export default function App({
                 checked={recorder.enabled}
                 disabled={tripActive}
                 onChange={recorder.setEnabled}
-              />
+              >
+                <DiagnosticsPanel input={diagnostics} />
+              </RecordToggle>
             </>
           }
           emptyExtra={

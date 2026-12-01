@@ -1,10 +1,12 @@
-import { useId } from 'react'
+import { type ReactNode, useId } from 'react'
 import { copy } from '../../content/copy'
 
 type RecordToggleProps = {
   checked: boolean
   disabled: boolean
   onChange: (checked: boolean) => void
+  /** More testing tools, e.g. diagnostics. */
+  children?: ReactNode
 }
 
 /** Opt-in GPS log for field-testing. Off by default. */
@@ -12,6 +14,7 @@ export function RecordToggle({
   checked,
   disabled,
   onChange,
+  children,
 }: RecordToggleProps) {
   const id = useId()
   const hintId = useId()
@@ -40,6 +43,7 @@ export function RecordToggle({
           </p>
         </div>
       </div>
+      {children}
     </details>
   )
 }

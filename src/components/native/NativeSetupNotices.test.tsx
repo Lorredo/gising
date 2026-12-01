@@ -14,17 +14,25 @@ const OK: NativeStatus = {
   model: 'SM-A556E',
 }
 
-function setup(status: NativeStatus | null) {
+function setup(status: NativeStatus | null, batteryTipDismissed = false) {
   const onOpenFullScreenSettings = vi.fn()
   const onOpenAppSettings = vi.fn()
+  const onDismissBatteryTip = vi.fn()
   const view = render(
     <NativeSetupNotices
       status={status}
       onOpenFullScreenSettings={onOpenFullScreenSettings}
       onOpenAppSettings={onOpenAppSettings}
+      batteryTipDismissed={batteryTipDismissed}
+      onDismissBatteryTip={onDismissBatteryTip}
     />,
   )
-  return { onOpenFullScreenSettings, onOpenAppSettings, ...view }
+  return {
+    onOpenFullScreenSettings,
+    onOpenAppSettings,
+    onDismissBatteryTip,
+    ...view,
+  }
 }
 
 describe('NativeSetupNotices', () => {
@@ -58,5 +66,28 @@ describe('NativeSetupNotices', () => {
       screen.getByRole('button', { name: copy.native.openSettings }),
     )
     expect(onOpenAppSettings).toHaveBeenCalled()
+  })
+
+  it('suggests Unrestricted battery (Samsung tip), and can be dismissed', () => {
+    const { onOpenAppSettings, onDismissBatteryTip, unmount } = setup({
+      ...OK,
+      batteryUnrestricted: false,
+    })
+    expect(screen.getByText(copy.native.batteryTip)).toBeInTheDocument()
+    fireEvent.click(
+      screen.getByRole('button', { name: copy.native.openSettings }),
+    )
+    fireEvent.click(screen.getByRole('button', { name: copy.native.notNow }))
+    expect(onOpenAppSettings).toHaveBeenCalled()
+    expect(onDismissBatteryTip).toHaveBeenCalled()
+    unmount()
+
+    setup({ ...OK, batteryUnrestricted: false }, true)
+    expect(screen.queryByText(copy.native.batteryTip)).toBeNull()
+  })
+
+  it('does not stack the battery tip on top of a missing permission', () => {
+    setup({ ...OK, batteryUnrestricted: false, fullScreenIntentAllowed: false })
+    expect(screen.queryByText(copy.native.batteryTip)).toBeNull()
   })
 })

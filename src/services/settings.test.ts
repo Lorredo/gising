@@ -14,11 +14,20 @@ describe('settings', () => {
 
   it('round-trips saved settings', () => {
     const store = createMemoryStore()
-    saveSettings({ radiusM: 750, ringtoneId: 'chime', introSeen: true }, store)
+    saveSettings(
+      {
+        radiusM: 750,
+        ringtoneId: 'chime',
+        introSeen: true,
+        batteryTipDismissed: true,
+      },
+      store,
+    )
     expect(loadSettings(store)).toEqual({
       radiusM: 750,
       ringtoneId: 'chime',
       introSeen: true,
+      batteryTipDismissed: true,
     })
   })
 
@@ -29,6 +38,7 @@ describe('settings', () => {
       radiusM: 2000,
       ringtoneId: DEFAULT_SETTINGS.ringtoneId,
       introSeen: false,
+      batteryTipDismissed: false,
     })
 
     store.write(SETTINGS_KEY, { radiusM: 'far', ringtoneId: 'bell' })
@@ -36,6 +46,7 @@ describe('settings', () => {
       radiusM: DEFAULT_SETTINGS.radiusM,
       ringtoneId: 'bell',
       introSeen: false,
+      batteryTipDismissed: false,
     })
   })
 
