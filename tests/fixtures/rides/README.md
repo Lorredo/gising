@@ -1,7 +1,7 @@
 # Recorded rides
 
-Real trips recorded with Para Po's ride recorder (Alarm settings › "Save a GPS
-log of my next trip"). Each file here is replayed by
+Real trips recorded with Para Po's ride recorder (Settings › Help and testing ›
+"Save a GPS log of my next trip"). Each file here is replayed by
 `src/lib/geo/rideFixtures.test.ts` on every test run:
 
 - **Regression:** today's geofence must make the same decisions the app made

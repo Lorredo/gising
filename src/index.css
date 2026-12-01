@@ -55,20 +55,8 @@
   --color-accent: #ffb703;
   --color-on-accent: #111111;
 
-  /* Old palette, removed once every screen uses the tokens above. */
-  --color-jeep-yellow: #ffb703;
-  --color-navy: #0b3c5d;
-  --color-signal-red: #e63946;
-  --color-route-teal: #2a9d8f;
-  --color-paper: #faf7f2;
-  --color-ink: #1f2933;
-  /* The familiar "you are here" blue, kept apart from the brand colours. */
+  /* The familiar "you are here" blue, for the rider's dot and locate. */
   --color-gps-blue: #1a73e8;
-  /*
-   * Deeper red for the full-screen alarm: white text on Signal Red is only
-   * ~3.9:1 contrast; on this it's ~7:1, readable even in harsh sunlight.
-   */
-  --color-alarm-red: #b3121f;
 
   --font-sans:
     'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto,

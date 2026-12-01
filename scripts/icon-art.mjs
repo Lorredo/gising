@@ -1,6 +1,6 @@
 /**
  * The Para Po bell-pin artwork, shared by the web and Android icon scripts.
- * Same paths as src/components/brand/Logo.tsx, on a 64×64 canvas.
+ * The artwork, on a 64×64 canvas. (public/favicon.svg uses the same paths.)
  */
 export const YELLOW = '#FFB703'
 export const NAVY = '#0B3C5D'

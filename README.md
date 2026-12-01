@@ -7,14 +7,13 @@
 <p align="center"><strong>Your stop, never missed.</strong></p>
 
 <p align="center">
-  A destination alarm for jeepney, bus and train commuters in the Philippines:<br />
-  an installable web app (PWA), and an Android app that keeps working with the screen locked.
+  An Android destination alarm for jeepney, bus and train commuters in the Philippines.<br />
+  It keeps watching with your phone locked, and rings like a clock alarm when you're close.
 </p>
 
 <p align="center">
-  <a href="https://para-po-alpha.vercel.app/"><strong>Open the app</strong></a> ·
-  <a href="https://para-po-alpha.vercel.app/?sim=edsa&speed=10"><strong>Try a demo ride</strong></a> (no travel needed) ·
-  <a href="https://github.com/Lorredo/para-po/releases/latest"><strong>Android app (APK)</strong></a> ·
+  <a href="https://github.com/Lorredo/para-po/releases/latest"><strong>Download for Android (APK)</strong></a> ·
+  <a href="https://para-po-alpha.vercel.app/"><strong>Try it in your browser</strong></a> (a preview that plays a demo ride) ·
   <a href="docs/PLAN.md">Build plan &amp; decisions</a>
 </p>
 
@@ -28,66 +27,81 @@
 
 In a jeepney there is no bell and no button. When you want to get off, you call out to the driver: **"Para po!"**, which means _"Stop here, please!"_ The "po" makes it polite.
 
-Doze off, get lost in your phone, or ride a route you don't know, and you miss the moment to say it. Para Po says it for you: pick your stop, start the trip, and it rings when you're close.
+Doze off, get lost in your phone, or ride a route you don't know, and you miss the moment to say it. Para Po says it for you: pick your stop, start the trip, put your phone away, and it rings when you're close.
 
-## Demo
-
-<p align="center">
-  <img src="docs/demo.gif" alt="A demo ride down EDSA: the stop is set to Ayala, the trip starts, the map follows the rider, and the full-screen 'Para po!' alarm appears near Ayala." width="300" />
-</p>
+## Screenshots
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/1-plan.png" alt="Planning screen with the map of Metro Manila and the trip panel" width="200" /><br />Plan</td>
-    <td align="center"><img src="docs/screenshots/2-search.png" alt="Search results for 'Ayala MRT', labelled Train station and Mall" width="200" /><br />Search</td>
-    <td align="center"><img src="docs/screenshots/3-first-trip.png" alt="First-trip sheet explaining to keep the app open and the volume up" width="200" /><br />First trip</td>
+    <td align="center"><img src="docs/screenshots/1-plan.png" alt="The map of Metro Manila in grey, a search bar at the top, and a card asking 'Where are you getting off?'" width="200" /><br />Plan</td>
+    <td align="center"><img src="docs/screenshots/2-search.png" alt="Searching 'Ayala MRT' finds Ayala, labelled Train station" width="200" /><br />Search</td>
+    <td align="center"><img src="docs/screenshots/3-stop.png" alt="Ayala set as the stop, with its amber alert circle, distance chips (300 m, 500 m, 1 km) and an amber Start trip button" width="200" /><br />Set your stop</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/4-on-the-way.png" alt="Trip in progress: the rider's blue dot, the stop and its alert circle, 1.1 km to go" width="200" /><br />On the way</td>
-    <td align="center"><img src="docs/screenshots/5-para-po.png" alt="Full-screen red alarm: Para po! You're near your stop." width="200" /><br />Para po!</td>
-    <td align="center"><img src="docs/screenshots/6-safe-travels.png" alt="Trip finished card: Ingat! Safe travels." width="200" /><br />Ingat!</td>
+    <td align="center"><img src="docs/screenshots/4-on-the-way.png" alt="A demo ride in progress: 260 m to go, 'Watching. You can lock your phone', and an End trip button" width="200" /><br />On the way</td>
+    <td align="center"><img src="docs/screenshots/5-para-po.png" alt="The full-screen amber alarm after waking a locked phone: Para po! You're near your stop. Ayala, 260 m away" width="200" /><br />Para po! (woke a locked phone)</td>
+    <td align="center"><img src="docs/screenshots/6-settings.png" alt="Settings: alarm sound list, Test alarm, alert distance slider, and phone setup with notifications, full-screen alarm and battery all on" width="200" /><br />Settings</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/7-safe-travels.png" alt="Trip finished: Ingat! Safe travels. Plan another trip" width="200" /><br />Ingat!</td>
+    <td align="center"><img src="docs/screenshots/8-dark-stop.png" alt="Dark mode: the map in dark grey with the amber stop and radius" width="200" /><br />Dark mode</td>
+    <td align="center"><img src="docs/screenshots/9-dark-settings.png" alt="Settings in dark mode" width="200" /><br />Dark mode</td>
   </tr>
 </table>
 
-## What it does
-
-- **Set your stop** by searching ("Cubao", "Ayala MRT") or tapping the map, then choose how close to be warned (100 m to 2 km).
-- **One tap starts the trip.** It unlocks sound, keeps the screen on and starts GPS. The tap matters because browsers only allow sound after a user gesture.
-- **It rings by itself** when you're within range, with sound that builds up, vibration on Android, and a full-screen alarm you can hit with a thumb in a moving jeepney. **Snooze 1 min** or **I'm getting off**.
-- **It's honest when it's unsure:** if a fast train skipped past between GPS readings, it says _"You may have just passed your stop"_.
-- **Installable and offline-capable:** add it to your home screen; once a trip has started, GPS and the alarm need no internet.
-- **A demo ride** replays a trip down EDSA at up to 50× speed, so anyone can try the whole flow from a desk.
-
-## Android app
-
-The website can't run with the screen locked; browsers pause it. The Android app can: it tracks your trip in the background and rings like a clock alarm, at alarm volume (even on silent), waking the screen to show "Para po!" over the lock screen.
-
 <p align="center">
-  <img src="docs/screenshots/android-alarm-lock-screen.png" alt="Android: the Para po! alarm shown over the lock screen after waking the screen by itself" width="240" />
+  <img src="docs/demo.gif" alt="The browser preview: the stop is set to Ayala, the trip starts, the map follows the demo rider down EDSA, and the amber 'Para po!' alarm appears near Ayala." width="280" /><br />
+  <em>The browser preview playing the demo ride.</em>
 </p>
 
-**Install** (free, not on Google Play):
+## What it does
 
-1. On your Android phone, open the [latest release](https://github.com/Lorredo/para-po/releases/latest) and download `para-po-<version>.apk`.
+- **Set your stop** by searching ("Cubao", "Ayala MRT") or tapping the map, then pick how early to be warned: 300 m, 500 m or 1 km (any distance from 100 m to 2 km in Settings).
+- **Start the trip and lock your phone.** Para Po keeps tracking in the background, as a location foreground service.
+- **It rings by itself** when you're close: at alarm volume, even on silent, with vibration. It wakes the screen and shows a full-screen alarm you can hit with a thumb in a moving jeepney: **I'm getting off** or **Snooze 1 min**.
+- **It's honest when it's unsure:** if a fast train skipped past between GPS readings, it says _"You may have just passed your stop"_.
+- **Checks its own setup:** if notifications, full-screen alarms or battery settings would stop it ringing, it says so, with a button straight to the right Android setting.
+- **A demo ride** replays a trip down EDSA at up to 50× speed, so anyone can try the whole flow from a desk, with the screen locked too.
+
+## Install on Android
+
+Free, not on Google Play.
+
+1. On your Android phone (Android 7 or newer), open the [latest release](https://github.com/Lorredo/para-po/releases/latest) and download `para-po-<version>.apk`.
 2. Open it. If asked, allow your browser or Files app to "install unknown apps".
-3. Open Para Po. On the first trip, allow **location** and **notifications**.
-4. If Para Po asks, allow **full-screen notifications** (so the alarm can wake the screen), and set its **battery** use to **Unrestricted**. On Samsung, also keep it out of _Sleeping apps_.
+3. On the first trip, allow **location** and **notifications**.
+4. In **Settings › Phone setup**, tap **Fix** on anything not ticked: full-screen alarms (so the alarm can wake the screen) and unrestricted battery. On Samsung, also keep Para Po out of _Sleeping apps_.
 
-You can then lock your phone during the ride. Don't swipe Para Po away from your recent apps until your stop: that stops it, like any app. It can't work with the phone switched off.
+Lock your phone during the ride if you like. Don't swipe Para Po away from your recent apps until your stop: that stops it, like any app. It can't work with the phone switched off.
 
-The app is the same code as the website, wrapped with [Capacitor](https://capacitorjs.com/). Only three things are native: background location (a foreground service with a persistent "Para Po is watching for your stop" notification), the alarm (`MediaPlayer` with alarm audio, vibration, and a full-screen notification), and a few permission checks.
+**The browser preview** at [para-po-alpha.vercel.app](https://para-po-alpha.vercel.app/) is the same app, playing the demo ride, so you can try it without installing anything. It can't track real trips: browsers pause pages when the screen locks, which is exactly what an alarm can't afford.
+
+## Design
+
+Minimal, so it can be used half-asleep on a crowded bus:
+
+- **A map and one card.** The card has one job per moment: say how to set a stop, confirm the stop and start, show how far is left, or say "Ingat!". Everything else (sound, distance, phone setup, testing tools) lives in Settings.
+- **One status line, not a stack of banners.** A pure function (`src/features/status/pickStatus.ts`) picks the single most important thing to say: a snoozed alarm, blocked location, an alarm-setup problem, weak GPS, and so on.
+- **Greys plus one colour.** Amber (from the app icon) is used only for what matters: the stop, its alert zone, the main button and the alarm. The map tiles are greyed with a CSS filter so the stop stands out.
+- **Light and dark** follow the phone. Colours are design tokens (`src/index.css`) with both themes, and the main screens pass an automated accessibility audit in both.
 
 ## How it works
 
 ```mermaid
 flowchart LR
   UI[React UI] -->|Start trip| Trip[useTrip]
-  Trip --> Loc[LocationProvider<br/>real GPS or demo ride]
-  Trip --> Wake[Screen wake lock]
+  Trip --> Loc[LocationProvider<br/>foreground service or demo ride]
   Loc -->|each reading| Geo[evaluateGeofence<br/>pure, 100% tested]
-  Geo -->|arrived / passed| Alarm[useAlarm<br/>Web Audio + vibration]
+  Geo -->|arrived / passed| Alarm[useAlarm]
+  Alarm --> Native[Native alarm<br/>alarm volume, wakes the screen]
   Alarm --> UI
 ```
+
+The app is a React app wrapped with [Capacitor](https://capacitorjs.com/). Only three things are native:
+
+- **Background location:** a foreground service with a persistent "Para Po is watching for your stop" notification ([`@capacitor-community/background-geolocation`](https://github.com/capacitor-community/background-geolocation)).
+- **The alarm:** about 200 lines of Java (`ParaPoPlugin`): `MediaPlayer` with alarm audio (`USAGE_ALARM`, so it rings on silent), an 8-second crescendo, vibration, and a full-screen notification that wakes the screen and shows Para Po over the lock screen.
+- **Permission checks**, and the Android back button.
 
 **Deciding when to ring** is a pure function (`src/lib/geo/geofence.ts`) that takes each GPS reading and returns a new state, plus an event when it's time:
 
@@ -102,74 +116,60 @@ A sweep of 48 combinations (speed × reading gap × radius) checks it **never st
 
 ## Limitations and trade-offs
 
-A web app can't do everything a native app can. These are the limits that matter for an alarm, and how Para Po handles each. The first two rows are why the Android app exists.
+| Limitation                                                                                                                   | What Para Po does                                                                                                                                       |
+| ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Android can still stop it:** swiping it away, force-stopping it, or aggressive battery savers (Samsung's "Sleeping apps"). | The first-trip sheet says not to swipe it away; Settings › Phone setup checks battery and permission state, with buttons to the right Android settings. |
+| **No iPhone app.** iOS needs Apple's $99/year developer program, and a web app can't run with the screen locked.             | The browser preview works on iPhone, as a demo.                                                                                                         |
+| **Not on Google Play** (yet; it costs $25 one-time).                                                                         | A signed APK on GitHub Releases. Updates are signed with the same key, so they install over the old version.                                            |
+| **GPS is rough** in city canyons, covered stations and tunnels.                                                              | Unreliable readings are ignored; lost-signal and 30 s watchdog warnings; tracking continues through dropouts.                                           |
+| **Apps can't set the volume** the alarm plays at.                                                                            | It plays on the alarm stream (the volume your clock alarm uses), and **Test alarm** lets you check it before a ride.                                    |
+| **Map tiles need internet.**                                                                                                 | Deliberately not cached for offline use, per OpenStreetMap's tile policy. The trip itself (GPS and the alarm) works offline.                            |
+| **Place search is limited** to what OpenStreetMap knows (many jeepney stops aren't mapped).                                  | Tap the map instead. "Ayala MRT"-style queries are rewritten to "ayala station", because the raw query matches the rail line.                           |
 
-| Limitation                                                                                    | What Para Po does                                                                                                                                                                                                                   |
-| --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **No background tracking.** Browsers pause web apps when the screen locks or you switch apps. | Website: keeps the screen on (Screen Wake Lock API), explains this before the first trip, re-acquires the lock when you come back, and tells you how long it was in the background. **Android app: tracks with the screen locked.** |
-| **Sound needs a tap first** (autoplay rules).                                                 | The Start trip tap unlocks audio; sounds are generated with Web Audio, so there's nothing to download.                                                                                                                              |
-| **Web pages can't set the volume.**                                                           | A **Test alarm** button and a "turn your volume up" reminder.                                                                                                                                                                       |
-| **iPhone: no vibration, no install prompt;** the silent switch can mute web audio.            | Add to Home Screen instructions; asks Safari 17+ to play through the silent switch.                                                                                                                                                 |
-| **GPS is rough** in city canyons, covered stations and tunnels.                               | Accuracy shown on screen; unreliable readings ignored; lost-signal and 30 s watchdog warnings; tracking continues through dropouts.                                                                                                 |
-| **Map tiles need internet.**                                                                  | Deliberately not cached for offline use, per OpenStreetMap's tile policy. The trip itself works offline.                                                                                                                            |
-| **Place search is limited** to what OpenStreetMap knows (many jeepney stops aren't mapped).   | Tap the map instead. "Ayala MRT"-style queries are rewritten to "ayala station", because the raw query matches the rail line.                                                                                                       |
-| **Keeping the screen on uses battery.**                                                       | One trip at a time; GPS and the wake lock stop the moment the trip ends.                                                                                                                                                            |
+## Android app vs browser preview
 
-## Website vs Android app
+|                              | Android app                                    | Browser preview                      |
+| ---------------------------- | ---------------------------------------------- | ------------------------------------ |
+| Real trips                   | **Yes**, with real GPS                         | No: plays the demo ride only         |
+| Rings with the screen locked | **Yes**, at alarm volume, and wakes the screen | No                                   |
+| Rings in silent mode         | **Yes** (`USAGE_ALARM`, like a clock alarm)    | Plays at media volume                |
+| Get it                       | An APK from GitHub Releases                    | A link                               |
+| Works on                     | Android 7+                                     | Any modern browser, including iPhone |
 
-|                              | Website (PWA)                               | Android app                                                    |
-| ---------------------------- | ------------------------------------------- | -------------------------------------------------------------- |
-| Rings with the screen locked | No: the screen must stay on                 | **Yes**, at alarm volume, and wakes the screen                 |
-| Background location          | No                                          | **Yes** (location foreground service)                          |
-| Rings in silent mode         | Plays at media volume                       | **Yes** (`USAGE_ALARM`, like a clock alarm)                    |
-| Install                      | A link, optionally added to the home screen | An APK from GitHub (Google Play later: $25 one-time)           |
-| Updates                      | Instant, on every deploy                    | Download a new APK                                             |
-| Works on                     | Any modern phone browser, including iPhone  | Android 7+                                                     |
-| Cost to ship                 | $0                                          | $0 (iOS would need Apple's $99/year program, so it's web-only) |
+Both are built from one codebase. Location sits behind a `LocationProvider` interface (the Android foreground service, or the demo ride), and the alarm behind an `AlarmAudio` interface (the native alarm, or Web Audio). The "when to ring" logic and every screen are shared.
 
-Both are built from one codebase. Location sits behind a `LocationProvider` interface with three implementations (browser GPS, Android foreground service, and the demo ride), and the alarm behind an `AlarmAudio` interface (Web Audio, or the native alarm). The "when to ring" logic and every screen are shared.
+Para Po started as an installable web app (PWA). It became Android-first because an alarm that only works with the screen on isn't much of an alarm. The website now ships a service worker that removes itself, so phones that installed the old PWA load the current preview instead of a stale cached copy.
 
 ## Engineering notes
 
 Things found and fixed by testing; each is in the [decisions log](docs/PLAN.md#decisions-log):
 
-- **Tunnels would have stopped tracking.** Browsers report "position unavailable" briefly and keep going; treating it as fatal would have quit at the first underpass. An end-to-end test caught it.
 - **One GPS glitch could cause a false alarm later.** Found while writing the geofence tests first; fixed with a speed sanity check that can't get stuck if the _first_ reading was the bad one.
+- **Tunnels would have stopped tracking.** Location briefly reports "position unavailable" and keeps going; treating it as fatal would have quit at the first underpass.
 - **The demo ride would never have rung.** At 10× it looked like 110 m/s to the glitch filter; demo readings now carry a simulated clock.
 - **"Ayala MRT" found the wrong place.** Real search results matched the rail line near TriNoma; commuter shorthand is now rewritten.
-- **A config typo silently blocked a deploy.** A unit test now validates `vercel.json` the way Vercel does, and was checked against the broken file.
-- **On small phones the demo controls covered the map.** Caught in an iPhone SE screenshot after a short-screen test passed; the test now covers a running trip.
-- **Android silently refused to wake the screen.** The alarm notification was being auto-grouped with the trip notification, which marked it `SILENT`, and Android won't launch a full-screen intent for a silent notification. Found by reading `dumpsys notification` on an emulator; the alarm now has its own notification group.
-- **The website's alarm was too quiet for a locked phone.** In the Android app's WebView, Web Audio plays as _media_, at media volume. The native alarm uses alarm audio, so it rings on silent.
-- **Screen-off testing without travelling.** In the Android app, the demo ride also runs the location foreground service, so the whole screen-locked path (tracking, ringing, waking) can be tested on an emulator with `adb`.
+- **Android silently refused to wake the screen.** The alarm notification was auto-grouped with the trip notification, which marked it `SILENT`, and Android won't launch a full-screen intent for a silent notification. Found by reading `dumpsys notification` on an emulator; the alarm now has its own notification group.
+- **The alarm was too quiet for a locked phone.** In a WebView, Web Audio plays as _media_. The native alarm uses the alarm stream, so it rings on silent.
+- **A stale warning after allowing notifications.** The system permission dialog doesn't send the app to the background, so the "re-check when visible" logic never ran. Para Po now re-checks right after the dialog. Found on the emulator.
+- **The map flew back to where the ride started** when the card changed height at the end of a trip, re-applying an old "centre here" request. Re-framing for layout changes now only applies to a request made moments ago.
+- **Screen-off testing without travelling.** In the app, the demo ride also runs the location foreground service, so the whole locked-screen path (tracking, ringing, waking) can be tested on an emulator with `adb`.
+- **A config typo silently blocked a deploy.** A unit test now validates `vercel.json` the way Vercel does.
 
 ## Testing
 
-| Layer                                                | What                                                                                                                                                                                                                                                            |
-| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit (Vitest)                                        | ~380 tests: geometry, geofence, rate-limited geocoder, location providers (browser, Android, demo), audio scheduling with a fake `AudioContext`, the native alarm adapter, ringtone rendering, wake lock, hooks and full App flows                              |
-| Coverage gate                                        | 100% statements/branches/functions/lines on `src/lib/geo` (the "when to ring" logic), enforced                                                                                                                                                                  |
-| End-to-end (Playwright, Pixel 7 and iPhone SE sizes) | Emulated GPS walking into the radius, the demo ride ringing at Ayala, real Web Audio and vibration calls, search, follow mode                                                                                                                                   |
-| Production build                                     | Manifest and icons, Chrome's own installability check, service worker control, opening with the network off                                                                                                                                                     |
-| Accessibility                                        | axe-core (WCAG 2.1 A/AA) on the start, first-trip, trip and alarm screens: zero violations                                                                                                                                                                      |
-| Real rides                                           | The opt-in ride recorder saves a trip; recordings in `tests/fixtures/rides/` are replayed through the geofence on every run                                                                                                                                     |
-| Android                                              | CI builds the APK on every push. On an Android 16 emulator, with the ringer on silent: a demo ride with the screen asleep kept tracking, rang as `USAGE_ALARM`, woke the screen and showed the alarm over the lock screen; "I'm getting off" stopped everything |
+| Layer                                                | What                                                                                                                                                                                                                                                                                  |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit (Vitest)                                        | ~355 tests: geometry, geofence, the status picker, rate-limited geocoder, location providers (Android, demo), audio scheduling with a fake `AudioContext`, the native alarm adapter, ringtone rendering, UI components, and full App flows with a fake Android plugin and back button |
+| Coverage gate                                        | 100% statements/branches/functions/lines on `src/lib/geo` (the "when to ring" logic), enforced                                                                                                                                                                                        |
+| End-to-end (Playwright, Pixel 7 and iPhone SE sizes) | The demo ride ringing at Ayala, snooze, follow mode, search, real Web Audio, the layout on short screens                                                                                                                                                                              |
+| Accessibility                                        | axe-core (WCAG 2.1 A/AA) on every screen (start, stop set, trip, Settings, alarm) in light and dark mode: zero violations                                                                                                                                                             |
+| Production build                                     | An old PWA install (cached files and a registered service worker) cleans itself up                                                                                                                                                                                                    |
+| Real rides                                           | The opt-in ride recorder saves a trip; any recording in `tests/fixtures/rides/` is replayed through the geofence on every run (the first real ride is still to come)                                                                                                                  |
+| Android                                              | CI builds the APK on every push. On an Android 16 emulator, with the ringer on silent: a demo ride with the screen locked kept tracking, rang as `USAGE_ALARM`, woke the screen and showed the alarm over the lock screen; "I'm getting off" stopped everything                       |
 
-Network calls to OpenStreetMap and Nominatim are always mocked or blocked in tests.
+Network calls to OpenStreetMap and Nominatim are always mocked or blocked in automated tests.
 
-### Device compatibility
-
-| Feature                      | Android (Chrome)  | iPhone (Safari)                              | Verified on a real device                                      |
-| ---------------------------- | ----------------- | -------------------------------------------- | -------------------------------------------------------------- |
-| GPS while on screen          | ✅                | ✅                                           | Demo ride confirmed by the owner; real-ride field test pending |
-| Alarm sound                  | ✅                | ✅ (Safari 17+ ignores the silent switch)    | Test alarm confirmed by the owner                              |
-| Vibration                    | ✅                | ❌ not available to websites                 | Pending                                                        |
-| Keep screen on               | ✅                | ✅ Safari 16.4+ (home-screen app: iOS 18.4+) | Pending                                                        |
-| Install                      | ✅ Install button | ✅ Share › Add to Home Screen                | Pending                                                        |
-| Works offline                | ✅                | ✅                                           | Pending                                                        |
-| Works with the screen locked | Android app only  | ❌ (web only)                                | Android 16 emulator ✅; Samsung phone pending                  |
-
-The first three columns reflect what each platform supports. The last column only lists what has been tried on real hardware.
+**Verified on real hardware:** the Android 16 emulator, as above. A field test on a Samsung phone is pending.
 
 ## Run it locally
 
@@ -177,33 +177,31 @@ Requires Node 22+.
 
 ```bash
 npm install
-npm run dev          # http://localhost:5173 (add ?sim for the demo ride)
+npm run dev          # the browser preview at http://localhost:5173
 npm test             # unit tests
 npm run coverage     # unit tests + the 100% gate on src/lib/geo
-npm run test:e2e     # Playwright (installs nothing; run `npx playwright install chromium` once)
-npm run build        # type-check and build, including the service worker
-npm run media        # regenerate the screenshots and demo GIF
+npm run test:e2e     # Playwright (run `npx playwright install chromium` once)
+npm run build        # type-check and build the website
+npm run media        # re-record the demo GIF
 
 # Android (needs Android Studio; uses its bundled JDK 21)
 npm run android:apk      # debug APK: android/app/build/outputs/apk/debug/
 npm run android:release  # signed release APK (signing key kept outside the repo)
 npm run ringtones        # re-render the alarm sounds for Android
-npm run icons            # re-render web and Android icons
+npm run icons            # re-render the icons and splash screens
 ```
-
-Geolocation needs a secure context. On an Android phone over USB, `adb reverse tcp:5173 tcp:5173` lets the phone use `localhost`.
 
 ## Privacy
 
-There's no backend. Your location stays on your phone and is never uploaded. Search text goes to OpenStreetMap's Nominatim service, and map tiles come from OpenStreetMap's servers, as with any OSM map. The optional ride log stays in memory until you choose to download it.
+There's no backend. Your location stays on your phone and is never uploaded. Search text goes to OpenStreetMap's Nominatim service, and map tiles come from OpenStreetMap's servers, as with any OSM map. The optional ride log stays on your phone until you choose to download it. **Copy diagnostics** (for bug reports) contains no location.
 
 ## Built with
 
-[React](https://react.dev/) · [TypeScript](https://www.typescriptlang.org/) · [Vite](https://vite.dev/) · [Leaflet](https://leafletjs.com/) · [Tailwind CSS](https://tailwindcss.com/) · [vite-plugin-pwa](https://vite-pwa-org.netlify.app/) · [Vitest](https://vitest.dev/) · [Playwright](https://playwright.dev/) · [axe-core](https://github.com/dequelabs/axe-core) · hosted on [Vercel](https://vercel.com/)
+[React](https://react.dev/) · [TypeScript](https://www.typescriptlang.org/) · [Vite](https://vite.dev/) · [Capacitor](https://capacitorjs.com/) · [Leaflet](https://leafletjs.com/) · [Tailwind CSS](https://tailwindcss.com/) · [Lucide](https://lucide.dev/) · [Vitest](https://vitest.dev/) · [Playwright](https://playwright.dev/) · [axe-core](https://github.com/dequelabs/axe-core) · the preview is hosted on [Vercel](https://vercel.com/)
 
 ## Credits
 
 - Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, available under the ODbL. Search by [Nominatim](https://nominatim.org/).
-- [Leaflet](https://leafletjs.com/) (BSD-2-Clause).
+- [Leaflet](https://leafletjs.com/) (BSD-2-Clause). [Lucide](https://lucide.dev/) icons (ISC).
 - [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) (SIL Open Font License).
 - The alarm tones are original, synthesised in code.
