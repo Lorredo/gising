@@ -38,13 +38,13 @@ Doze off, get lost in your phone, or ride a route you don't know, and you miss t
     <td align="center"><img src="docs/screenshots/3-stop.png" alt="Ayala set as the stop, with its amber alert circle, distance chips (300 m, 500 m, 1 km) and an amber Start trip button" width="200" /><br />Set your stop</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/4-on-the-way.png" alt="A demo ride in progress: 260 m to go, 'Watching. You can lock your phone', and an End trip button" width="200" /><br />On the way</td>
+    <td align="center"><img src="docs/screenshots/4-on-the-way.png" alt="A demo ride in progress: the blue dot nearing the amber stop at Ayala, 450 m to go, 'Watching. You can lock your phone', and an End trip button" width="200" /><br />On the way</td>
     <td align="center"><img src="docs/screenshots/5-para-po.png" alt="The full-screen amber alarm after waking a locked phone: Para po! You're near your stop. Ayala, 260 m away" width="200" /><br />Para po! (woke a locked phone)</td>
     <td align="center"><img src="docs/screenshots/6-settings.png" alt="Settings: alarm sound list, Test alarm, alert distance slider, and phone setup with notifications, full-screen alarm and battery all on" width="200" /><br />Settings</td>
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/7-safe-travels.png" alt="Trip finished: Ingat! Safe travels. Plan another trip" width="200" /><br />Ingat!</td>
-    <td align="center"><img src="docs/screenshots/8-dark-stop.png" alt="Dark mode: the map in dark grey with the amber stop and radius" width="200" /><br />Dark mode</td>
+    <td align="center"><img src="docs/screenshots/8-dark-stop.png" alt="Dark mode: the map in near-black with the amber stop and its alert circle at Ayala" width="200" /><br />Dark mode</td>
     <td align="center"><img src="docs/screenshots/9-dark-settings.png" alt="Settings in dark mode" width="200" /><br />Dark mode</td>
   </tr>
 </table>
@@ -82,7 +82,7 @@ Minimal, so it can be used half-asleep on a crowded bus:
 
 - **A map and one card.** The card has one job per moment: say how to set a stop, confirm the stop and start, show how far is left, or say "Ingat!". Everything else (sound, distance, phone setup, testing tools) lives in Settings.
 - **One status line, not a stack of banners.** A pure function (`src/features/status/pickStatus.ts`) picks the single most important thing to say: a snoozed alarm, blocked location, an alarm-setup problem, weak GPS, and so on.
-- **Greys plus one colour.** Amber (from the app icon) is used only for what matters: the stop, its alert zone, the main button and the alarm. The map tiles are greyed with a CSS filter so the stop stands out.
+- **Greys plus one colour.** Amber (from the app icon) is used only for what matters: the stop, its alert zone, the main button and the alarm. The map is Protomaps' own grey style (black in dark mode), so the stop stands out and the labels stay sharp.
 - **Light and dark** follow the phone. Colours are design tokens (`src/index.css`) with both themes, and the main screens pass an automated accessibility audit in both.
 
 ## How it works
@@ -102,6 +102,8 @@ The app is a React app wrapped with [Capacitor](https://capacitorjs.com/). Only 
 - **Background location:** a foreground service with a persistent "Para Po is watching for your stop" notification ([`@capacitor-community/background-geolocation`](https://github.com/capacitor-community/background-geolocation)).
 - **The alarm:** about 200 lines of Java (`ParaPoPlugin`): `MediaPlayer` with alarm audio (`USAGE_ALARM`, so it rings on silent), an 8-second crescendo, vibration, and a full-screen notification that wakes the screen and shows Para Po over the lock screen.
 - **Permission checks**, and the Android back button.
+
+**The map** is a [Protomaps](https://protomaps.com) vector basemap: OpenStreetMap data for Mega Manila packed into one 38 MB [PMTiles](https://docs.protomaps.com/pmtiles/) file. There's no tile server. [MapLibre GL JS](https://maplibre.org/) reads just the pieces it needs from the file with HTTP range requests. The website serves the file, and the app streams it from there. `scripts/tiles/extract.mjs` cuts the area out of Protomaps' daily planet build and checks the result tile by tile ([how to refresh it](scripts/tiles/README.md)).
 
 **Deciding when to ring** is a pure function (`src/lib/geo/geofence.ts`) that takes each GPS reading and returns a new state, plus an event when it's time:
 
@@ -123,7 +125,7 @@ A sweep of 48 combinations (speed × reading gap × radius) checks it **never st
 | **Not on Google Play** (yet; it costs $25 one-time).                                                                         | A signed APK on GitHub Releases. Updates are signed with the same key, so they install over the old version.                                            |
 | **GPS is rough** in city canyons, covered stations and tunnels.                                                              | Unreliable readings are ignored; lost-signal and 30 s watchdog warnings; tracking continues through dropouts.                                           |
 | **Apps can't set the volume** the alarm plays at.                                                                            | It plays on the alarm stream (the volume your clock alarm uses), and **Test alarm** lets you check it before a ride.                                    |
-| **Map tiles need internet.**                                                                                                 | Deliberately not cached for offline use, per OpenStreetMap's tile policy. The trip itself (GPS and the alarm) works offline.                            |
+| **The street map covers Mega Manila only** (NCR, Bulacan, Rizal, Cavite, Laguna), and needs internet.                        | Outside it the map is blank and the card says so; the stop, circle and alarm still work. The trip itself (GPS and the alarm) works offline.             |
 | **Place search is limited** to what OpenStreetMap knows (many jeepney stops aren't mapped).                                  | Tap the map instead. "Ayala MRT"-style queries are rewritten to "ayala station", because the raw query matches the rail line.                           |
 
 ## Android app vs browser preview
@@ -152,6 +154,8 @@ Things found and fixed by testing; each is in the [decisions log](docs/PLAN.md#d
 - **The alarm was too quiet for a locked phone.** In a WebView, Web Audio plays as _media_. The native alarm uses the alarm stream, so it rings on silent.
 - **A stale warning after allowing notifications.** The system permission dialog doesn't send the app to the background, so the "re-check when visible" logic never ran. Para Po now re-checks right after the dialog. Found on the emulator.
 - **The map flew back to where the ride started** when the card changed height at the end of a trip, re-applying an old "centre here" request. Re-framing for layout changes now only applies to a request made moments ago.
+- **No map credit offline.** MapLibre only shows a map source's credit after the source loads, so with no signal the OpenStreetMap credit would vanish. It's now always shown.
+- **Picking a search result hid the stop under the search bar.** The map framed the stop while the keyboard was still open, then grew when it closed. A just-picked stop is now re-framed when the map changes size. Found on the emulator.
 - **Screen-off testing without travelling.** In the app, the demo ride also runs the location foreground service, so the whole locked-screen path (tracking, ringing, waking) can be tested on an emulator with `adb`.
 - **A config typo silently blocked a deploy.** A unit test now validates `vercel.json` the way Vercel does.
 
@@ -167,7 +171,7 @@ Things found and fixed by testing; each is in the [decisions log](docs/PLAN.md#d
 | Real rides                                           | The opt-in ride recorder saves a trip; any recording in `tests/fixtures/rides/` is replayed through the geofence on every run (the first real ride is still to come)                                                                                                                  |
 | Android                                              | CI builds the APK on every push. On an Android 16 emulator, with the ringer on silent: a demo ride with the screen locked kept tracking, rang as `USAGE_ALARM`, woke the screen and showed the alarm over the lock screen; "I'm getting off" stopped everything                       |
 
-Network calls to OpenStreetMap and Nominatim are always mocked or blocked in automated tests.
+Network calls to Nominatim and the map file are always mocked or blocked in automated tests.
 
 **Verified on real hardware:** the Android 16 emulator, as above. A field test on a Samsung phone is pending.
 
@@ -193,15 +197,15 @@ npm run icons            # re-render the icons and splash screens
 
 ## Privacy
 
-There's no backend. Your location stays on your phone and is never uploaded. Search text goes to OpenStreetMap's Nominatim service, and map tiles come from OpenStreetMap's servers, as with any OSM map. The optional ride log stays on your phone until you choose to download it. **Copy diagnostics** (for bug reports) contains no location.
+There's no backend. Your location stays on your phone and is never uploaded. Search text goes to OpenStreetMap's Nominatim service. The map is read from Para Po's own website (a Protomaps file), not a third-party tile server. The optional ride log stays on your phone until you choose to download it. **Copy diagnostics** (for bug reports) contains no location.
 
 ## Built with
 
-[React](https://react.dev/) · [TypeScript](https://www.typescriptlang.org/) · [Vite](https://vite.dev/) · [Capacitor](https://capacitorjs.com/) · [Leaflet](https://leafletjs.com/) · [Tailwind CSS](https://tailwindcss.com/) · [Lucide](https://lucide.dev/) · [Vitest](https://vitest.dev/) · [Playwright](https://playwright.dev/) · [axe-core](https://github.com/dequelabs/axe-core) · the preview is hosted on [Vercel](https://vercel.com/)
+[React](https://react.dev/) · [TypeScript](https://www.typescriptlang.org/) · [Vite](https://vite.dev/) · [Capacitor](https://capacitorjs.com/) · [MapLibre GL JS](https://maplibre.org/) · [Protomaps](https://protomaps.com/) · [Tailwind CSS](https://tailwindcss.com/) · [Lucide](https://lucide.dev/) · [Vitest](https://vitest.dev/) · [Playwright](https://playwright.dev/) · [axe-core](https://github.com/dequelabs/axe-core) · the preview is hosted on [Vercel](https://vercel.com/)
 
 ## Credits
 
 - Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, available under the ODbL. Search by [Nominatim](https://nominatim.org/).
-- [Leaflet](https://leafletjs.com/) (BSD-2-Clause). [Lucide](https://lucide.dev/) icons (ISC).
+- Basemap by [Protomaps](https://github.com/protomaps/basemaps) (BSD-3-Clause code, CC0 design), drawn with [MapLibre GL JS](https://maplibre.org/) (BSD-3-Clause). Map fonts: Noto Sans (OFL); map icons from [tangrams/icons](https://github.com/tangrams/icons) (MIT). [Lucide](https://lucide.dev/) icons (ISC).
 - [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) (SIL Open Font License).
 - The alarm tones are original, synthesised in code.

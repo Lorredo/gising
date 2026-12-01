@@ -23,7 +23,7 @@ This is the living plan for Para Po, a web-based destination alarm (PWA) for jee
 | M9 Real-ride field test and portfolio README   | 🟡 In progress: field test pending  |
 | M10 Para Po for Android (Capacitor)            | ✅ Done: Samsung field test pending |
 | M11 Android-first, minimalist redesign         | ✅ Done: Samsung field test pending |
-| M12 Protomaps map (MapLibre, self-hosted file) | 🟡 In progress: P1, P2 done         |
+| M12 Protomaps map (MapLibre, self-hosted file) | ✅ Done: Samsung check pending      |
 
 ## Goals and constraints
 
@@ -269,7 +269,7 @@ The Android app is the product now. The website stays only as a preview that pla
   - v1.1.0 APK on GitHub Releases, signed with the same key, so it installs over 1.0.0.
 - [ ] **Waiting on you:** install v1.1.0 on the Samsung phone; a demo ride locked in a pocket, Test alarm on silent, and dark mode.
 
-### 🟡 M12: Protomaps map
+### ✅ M12: Protomaps map
 
 The street map moves off OpenStreetMap's volunteer tile server onto a self-hosted [Protomaps](https://protomaps.com) vector map, drawn with MapLibre GL JS. The data is still OpenStreetMap; the grey and black map styles now come built in instead of through a CSS filter.
 
@@ -287,7 +287,11 @@ The street map moves off OpenStreetMap's volunteer tile server onto a self-hoste
   - e2e tests read the canvas-drawn circle through `data-radius-px`, and headless Chromium uses SwiftShader for WebGL;
   - MapLibre is its own cached chunk (287 KB gzipped; the app code is 98 KB);
   - checked on the emulator in light and dark mode: the map streams from the website, a locked demo ride rang, and airplane mode shows a blank map without breaking anything.
-- [ ] **P3 release:** README, screenshots, v1.2.0 APK.
+- [x] **P3 release:**
+  - README: how the map works, the Mega Manila limit, privacy (the map comes from our own site) and credits;
+  - screenshots of the new map (some from earlier emulator runs, since a full retake was skipped) and a new demo GIF;
+  - v1.2.0 APK on GitHub Releases, signed with the same key, so it installs over 1.1.0.
+- [ ] **Waiting on you:** install v1.2.0 on the Samsung; check the map is smooth to scroll and zoom, and that it loads on mobile data.
 
 ## Stretch features (after the MVP)
 

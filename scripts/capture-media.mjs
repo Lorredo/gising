@@ -5,7 +5,8 @@
  *   npm run media
  *
  * - Builds the app and serves it with `vite preview`.
- * - Only a handful of real OpenStreetMap tiles are loaded.
+ * - The map is the real Protomaps file, served by `vite preview` from
+ *   dist/tiles/ (the build downloads it; see scripts/tiles/README.md).
  *
  * Writes docs/demo.gif. The screenshots in docs/screenshots/ are of the
  * Android app itself, taken on an emulator with `adb exec-out screencap`.
@@ -105,7 +106,10 @@ const server = spawn(
     stdio: 'ignore',
   },
 )
-const browser = await chromium.launch()
+// MapLibre draws with WebGL: allow headless Chromium's software renderer.
+const browser = await chromium.launch({
+  args: ['--enable-unsafe-swiftshader'],
+})
 try {
   await waitForServer()
   const count = await demoGif(browser)
