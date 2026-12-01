@@ -25,27 +25,37 @@ test.beforeEach(async ({ page }) => {
   )
 })
 
-test('start screen has no detectable accessibility violations', async ({
-  page,
-}) => {
-  await page.goto('/')
-  await expect(page.getByRole('button', { name: 'Start trip' })).toBeVisible()
-  expect(await audit(page)).toEqual([])
-})
+for (const colorScheme of ['light', 'dark'] as const) {
+  test.describe(`${colorScheme} mode`, () => {
+    test.use({ colorScheme })
 
-test('trip and alarm screens have none either', async ({ page }) => {
-  await page.goto('/')
-  await page.getByRole('button', { name: 'Set stop: Ayala' }).click()
+    test('every screen has no detectable accessibility violations', async ({
+      page,
+    }) => {
+      await page.goto('/')
+      await expect(page.getByRole('searchbox')).toBeVisible()
+      expect(await audit(page), 'start screen').toEqual([])
 
-  await page.getByRole('button', { name: 'Start trip' }).click()
-  await expect(page.getByRole('button', { name: 'End trip' })).toBeVisible()
-  expect(await audit(page), 'trip running').toEqual([])
+      await page.getByRole('button', { name: 'Set stop: Ayala' }).click()
+      await expect(
+        page.getByRole('button', { name: 'Start trip' }),
+      ).toBeVisible()
+      expect(await audit(page), 'stop set').toEqual([])
 
-  await page.getByText(/^Alarm settings/).click() // a <summary>, not a button
-  await page.getByRole('button', { name: 'Test alarm' }).click()
-  await expect(page.getByRole('alertdialog')).toBeVisible()
-  expect(await audit(page), 'alarm screen').toEqual([])
-})
+      await page.getByRole('button', { name: 'Start trip' }).click()
+      await expect(page.getByRole('button', { name: 'End trip' })).toBeVisible()
+      expect(await audit(page), 'trip running').toEqual([])
+
+      await page.getByRole('button', { name: 'Settings' }).click()
+      await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible()
+      expect(await audit(page), 'settings').toEqual([])
+
+      await page.getByRole('button', { name: /Test alarm/ }).click()
+      await expect(page.getByRole('alertdialog')).toBeVisible()
+      expect(await audit(page), 'alarm screen').toEqual([])
+    })
+  })
+}
 
 test.describe('short screens (iPhone SE size)', () => {
   test.use({ viewport: { width: 375, height: 667 } })
@@ -62,7 +72,7 @@ test.describe('short screens (iPhone SE size)', () => {
     // Start trip is on screen without scrolling the page.
     const start = page.getByRole('button', { name: 'Start trip' })
     await expect(start).toBeInViewport()
-    // And the page itself never scrolls: the panel scrolls inside instead.
+    // And the page itself never scrolls.
     expect(
       await page.evaluate(
         () => document.documentElement.scrollHeight <= window.innerHeight,
@@ -70,7 +80,7 @@ test.describe('short screens (iPhone SE size)', () => {
     ).toBe(true)
   })
 
-  test('during a demo trip the rider stays visible, not under the controls', async ({
+  test('during a demo trip the rider stays visible, between the controls and the card', async ({
     page,
   }) => {
     await page.goto('/')
@@ -83,20 +93,18 @@ test.describe('short screens (iPhone SE size)', () => {
     await expect(page.getByRole('searchbox')).toHaveCount(0)
 
     const dot = page.locator('.para-po-user-dot')
-    const controls = page.getByRole('region', {
-      name: 'Simulated ride controls',
-    })
-    const map = page.locator('.leaflet-container')
+    const controls = page.getByRole('region', { name: 'Demo ride controls' })
+    const card = page.getByRole('region', { name: 'Trip setup' })
     await expect
       .poll(async () => {
-        const [d, c, m] = await Promise.all([
+        const [d, c, k] = await Promise.all([
           dot.boundingBox(),
           controls.boundingBox(),
-          map.boundingBox(),
+          card.boundingBox(),
         ])
-        if (!d || !c || !m) return 'missing'
+        if (!d || !c || !k) return 'missing'
         if (d.y < c.y + c.height) return 'under the controls'
-        if (d.y + d.height > m.y + m.height) return 'below the map'
+        if (d.y + d.height > k.y) return 'under the card'
         return 'visible'
       })
       .toBe('visible')

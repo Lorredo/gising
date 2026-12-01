@@ -1,11 +1,20 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { MapFocusRequest } from '../components/map/MapView'
 import { copy } from '../content/copy'
 import { offsetM } from '../lib/geo/distance'
 import type { LatLng } from '../lib/geo/types'
+import type { BackButton } from '../services/backButton'
 import { selectLocationSource } from '../services/location/selectSource'
 import type { LocationFix } from '../services/location/types'
+import type { NativeStatus } from '../services/native/paraPo'
 import { SETTINGS_KEY } from '../services/settings'
 import { createMemoryStore } from '../services/storage'
 import { createFakeAudio, createFakeVibration } from '../test/fakeAlarm'
@@ -52,14 +61,68 @@ vi.mock('../components/map/MapView', () => ({
   ),
 }))
 
-/**
- * Taps Start trip, then "Got it" on the first-trip intro if it appears.
- * That second tap is the one that starts the trip.
- */
-function tapStartTrip() {
-  fireEvent.click(screen.getByRole('button', { name: copy.trip.start }))
-  const intro = screen.queryByRole('button', { name: copy.tripIntro.start })
-  if (intro) fireEvent.click(intro)
+/** A back button we can press from the test. */
+function createFakeBackButton() {
+  let handler: (() => void) | null = null
+  const backButton = {
+    subscribe: vi.fn((next: () => void) => {
+      handler = next
+      return () => {
+        handler = null
+      }
+    }),
+    minimize: vi.fn(),
+  } satisfies BackButton
+  return { backButton, press: () => act(() => handler?.()) }
+}
+
+type RenderOptions = {
+  locationSource?: Parameters<typeof App>[0]['locationSource']
+  settingsStore?: ReturnType<typeof createMemoryStore>
+  native?: Partial<NativeStatus>
+}
+
+/** The Android app, with everything faked. */
+function renderApp({
+  locationSource,
+  settingsStore = createMemoryStore(),
+  native,
+}: RenderOptions = {}) {
+  const gps = createFakeProvider()
+  const { audio } = createFakeAudio()
+  const vibration = createFakeVibration()
+  const nativeApi = createFakeNativeApi(native)
+  const back = createFakeBackButton()
+  const navigate = vi.fn()
+  const view = render(
+    <App
+      locationSource={locationSource ?? { provider: gps.provider }}
+      audio={audio}
+      vibration={vibration}
+      settingsStore={settingsStore}
+      mode="app"
+      nativeApi={nativeApi}
+      backButton={back.backButton}
+      navigate={navigate}
+    />,
+  )
+  let t = Date.now()
+  /** A GPS reading `northM` m north of the tapped stop, `gapS` after the last. */
+  const ride = (northM: number, gapS = 10) => {
+    t += gapS * 1000
+    gps.emit(offsetM(TAPPED, northM, 0), { timestamp: t, accuracyM: 10 })
+  }
+  return {
+    gps,
+    audio,
+    vibration,
+    nativeApi,
+    back,
+    navigate,
+    settingsStore,
+    ride,
+    ...view,
+  }
 }
 
 const AYALA = { lat: 14.5492, lng: 121.0279 }
@@ -67,65 +130,77 @@ const AYALA = { lat: 14.5492, lng: 121.0279 }
 const TAPPED = { lat: 14.6537, lng: 121.0328 }
 const BUENDIA = { lat: 14.5543, lng: 121.0345 }
 
-function renderApp() {
-  const fake = createFakeProvider()
-  render(
-    <App
-      locationSource={{ provider: fake.provider }}
-      audio={createFakeAudio().audio}
-      vibration={createFakeVibration()}
-      mode="app"
-      nativeApi={createFakeNativeApi()}
-      settingsStore={createMemoryStore()}
-    />,
-  )
-  return fake
+const map = () => screen.getByTestId('map')
+const card = () => screen.getByRole('region', { name: copy.setup.sectionLabel })
+const tapMap = () =>
+  fireEvent.click(screen.getByRole('button', { name: 'tap map' }))
+const locate = () =>
+  fireEvent.click(screen.getByRole('button', { name: 'locate' }))
+
+/**
+ * Taps Start trip, then "Got it" on the first-trip intro if it appears.
+ * That second tap is the one that starts the trip.
+ */
+function startTrip() {
+  fireEvent.click(screen.getByRole('button', { name: copy.trip.start }))
+  const intro = screen.queryByRole('button', { name: copy.tripIntro.start })
+  if (intro) fireEvent.click(intro)
 }
 
-const map = () => screen.getByTestId('map')
-const panel = () =>
-  screen.getByRole('region', { name: copy.setup.sectionLabel })
+function openSettings() {
+  fireEvent.click(screen.getByRole('button', { name: copy.settings.open }))
+  return screen.getByRole('dialog', { name: copy.settings.title })
+}
+
+function closeSettings() {
+  fireEvent.click(screen.getByRole('button', { name: copy.settings.back }))
+}
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  vi.useRealTimers()
 })
 
 describe('App', () => {
-  it('shows the Para Po name and tagline', () => {
+  it('is titled Para Po, for screen readers', () => {
     renderApp()
     expect(
       screen.getByRole('heading', { level: 1, name: 'Para Po' }),
     ).toBeInTheDocument()
-    expect(screen.getByText(copy.tagline)).toBeInTheDocument()
   })
 
-  it('starts with no stop and a 300 m radius', () => {
+  it('starts with no stop: one line on how to set it, and a 300 m radius', () => {
     renderApp()
     expect(
-      screen.getByRole('heading', { name: copy.setup.emptyTitle }),
+      within(card()).getByRole('heading', { name: copy.setup.emptyTitle }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('slider')).toHaveValue('300')
+    expect(screen.queryByRole('button', { name: copy.trip.start })).toBeNull()
     expect(map()).toHaveAttribute('data-radius', '300')
   })
 
   it('sets a dropped pin from a map tap, then clears it', () => {
     renderApp()
-    fireEvent.click(screen.getByRole('button', { name: 'tap map' }))
-
-    expect(screen.getByText(copy.setup.droppedPin)).toBeInTheDocument()
-    expect(screen.getByText('14.6537, 121.0328')).toBeInTheDocument()
+    tapMap()
+    expect(
+      within(card()).getByRole('heading', { name: copy.setup.droppedPin }),
+    ).toBeInTheDocument()
+    expect(within(card()).getByText('14.6537, 121.0328')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: copy.setup.clear }))
     expect(
-      screen.getByRole('heading', { name: copy.setup.emptyTitle }),
+      within(card()).getByRole('heading', { name: copy.setup.emptyTitle }),
     ).toBeInTheDocument()
     expect(map()).toHaveAttribute('data-has-destination', 'false')
   })
 
-  it('passes radius changes to the map', () => {
+  it('picks the alert distance with the chips', () => {
     renderApp()
-    fireEvent.change(screen.getByRole('slider'), { target: { value: '800' } })
-    expect(map()).toHaveAttribute('data-radius', '800')
+    tapMap()
+    fireEvent.click(within(card()).getByRole('button', { name: '1 km' }))
+    expect(map()).toHaveAttribute('data-radius', '1000')
+    expect(
+      within(card()).getByRole('button', { name: '1 km' }),
+    ).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('sets a named stop from search and frames it on the map', async () => {
@@ -159,66 +234,65 @@ describe('App', () => {
       await screen.findByRole('button', { name: /Ayala Station/ }),
     )
 
-    expect(screen.getByText('Ayala Station', { selector: 'p' })).toBeVisible()
     expect(
-      screen.getByText('Train station · 14.5547, 121.0244'),
-    ).toBeInTheDocument()
+      within(card()).getByRole('heading', { name: 'Ayala Station' }),
+    ).toBeVisible()
+    expect(card()).toHaveTextContent('Train station · 14.5547, 121.0244')
     expect(map()).toHaveAttribute('data-focus', '14.5547,121.0244')
 
     // Moving the pin by hand drops the place name.
-    fireEvent.click(screen.getByRole('button', { name: 'tap map' }))
-    expect(screen.getByText(copy.setup.droppedPin)).toBeInTheDocument()
+    tapMap()
+    expect(
+      within(card()).getByRole('heading', { name: copy.setup.droppedPin }),
+    ).toBeInTheDocument()
   })
 
   describe('location', () => {
     it('tracks on the locate tap and centres on the first fix', () => {
-      const fake = renderApp()
-      fireEvent.click(screen.getByRole('button', { name: 'locate' }))
+      const { gps } = renderApp()
+      locate()
       // Android shows its own permission dialog; there's no sheet before it.
       expect(screen.queryByRole('dialog')).toBeNull()
-      expect(fake.provider.start).toHaveBeenCalledTimes(1)
+      expect(gps.provider.start).toHaveBeenCalledTimes(1)
       expect(screen.getByText(copy.location.locating)).toBeInTheDocument()
 
-      fake.emit(BUENDIA)
+      gps.emit(BUENDIA)
       expect(map()).toHaveAttribute('data-user', '14.5543,121.0345')
       expect(map()).toHaveAttribute('data-focus', '14.5543,121.0345')
       expect(map()).toHaveAttribute('data-locate-status', 'tracking')
       expect(screen.queryByText(copy.location.locating)).toBeNull()
     })
 
-    it('shows the live distance to the stop with GPS accuracy', () => {
-      const fake = renderApp()
-      fireEvent.click(screen.getByRole('button', { name: 'locate' }))
-      fake.emit(BUENDIA, { accuracyM: 14 })
-
-      // No stop yet: nothing to measure.
+    it('shows how far away the stop is, with GPS accuracy', () => {
+      const { gps } = renderApp()
+      locate()
+      gps.emit(BUENDIA, { accuracyM: 14 })
       expect(screen.queryByTestId('distance-readout')).toBeNull()
 
-      fireEvent.click(screen.getByRole('button', { name: 'tap map' }))
-      fake.emit(AYALA, { accuracyM: 9 })
-      const readout = within(panel()).getByTestId('distance-readout')
+      tapMap()
+      gps.emit(AYALA, { accuracyM: 9 })
       // Ayala → the tapped pin (14.6537, 121.0328) is about 11.6 km.
-      expect(readout).toHaveTextContent(/^12 km to your stop/)
-      expect(readout).toHaveTextContent(copy.location.accuracy(9))
+      expect(within(card()).getByTestId('distance-readout')).toHaveTextContent(
+        '12 km away · GPS ±9 m',
+      )
     })
 
     it('re-centres on the user when tapped while tracking', () => {
-      const fake = renderApp()
-      fireEvent.click(screen.getByRole('button', { name: 'locate' }))
-      fake.emit(BUENDIA)
-      fireEvent.click(screen.getByRole('button', { name: 'tap map' }))
+      const { gps } = renderApp()
+      locate()
+      gps.emit(BUENDIA)
+      tapMap()
       expect(map()).toHaveAttribute('data-focus', '14.5543,121.0345')
 
-      fake.emit(AYALA)
-      fireEvent.click(screen.getByRole('button', { name: 'locate' }))
-      expect(screen.queryByRole('dialog')).toBeNull()
+      gps.emit(AYALA)
+      locate()
       expect(map()).toHaveAttribute('data-focus', '14.5492,121.0279')
     })
 
     it('explains how to unblock location, and OK resets', () => {
-      const fake = renderApp()
-      fireEvent.click(screen.getByRole('button', { name: 'locate' }))
-      fake.fail('permission-denied')
+      const { gps } = renderApp()
+      locate()
+      gps.fail('permission-denied')
 
       const alert = screen.getByRole('alert')
       expect(alert).toHaveTextContent(
@@ -234,77 +308,61 @@ describe('App', () => {
     })
 
     it('warns about a weak signal without stopping', () => {
-      const fake = renderApp()
-      fireEvent.click(screen.getByRole('button', { name: 'locate' }))
-      fake.emit(AYALA)
-      fake.fail('timeout')
+      const { gps } = renderApp()
+      locate()
+      gps.emit(AYALA)
+      gps.fail('timeout')
       expect(screen.getByText(copy.location.weakSignal)).toBeInTheDocument()
-      expect(fake.running).toBe(true)
+      expect(gps.running).toBe(true)
     })
 
     it('says when the signal drops, and recovers without any tap', () => {
-      const fake = renderApp()
-      fireEvent.click(screen.getByRole('button', { name: 'locate' }))
-      fake.emit(AYALA)
-      fake.fail('unavailable')
+      const { gps } = renderApp()
+      locate()
+      gps.emit(AYALA)
+      gps.fail('unavailable')
       expect(screen.getByText(copy.location.signalLost)).toBeInTheDocument()
       expect(screen.queryByRole('alert')).toBeNull()
-      expect(map()).toHaveAttribute('data-user', '14.5492,121.0279')
 
-      fake.emit(BUENDIA)
+      gps.emit(BUENDIA)
       expect(screen.queryByText(copy.location.signalLost)).toBeNull()
       expect(map()).toHaveAttribute('data-user', '14.5543,121.0345')
     })
   })
 
   describe('demo ride (?sim)', () => {
-    it('offers ride controls and a suggested stop', () => {
+    it('offers ride controls, a suggested stop, and a way out', () => {
       vi.useFakeTimers()
-      try {
-        render(
-          <App
-            locationSource={selectLocationSource('?sim')}
-            audio={createFakeAudio().audio}
-            vibration={createFakeVibration()}
-            mode="app"
-            nativeApi={createFakeNativeApi()}
-            settingsStore={createMemoryStore()}
-          />,
-        )
-        fireEvent.click(
-          screen.getByRole('button', { name: copy.sim.useStop('Ayala') }),
-        )
-        expect(within(panel()).getByText('Ayala')).toBeInTheDocument()
+      renderApp({ locationSource: selectLocationSource('?sim') })
+      expect(screen.getByRole('link', { name: copy.sim.exit })).toHaveAttribute(
+        'href',
+        '/',
+      )
+      fireEvent.click(
+        screen.getByRole('button', { name: copy.sim.useStop('Ayala') }),
+      )
+      expect(
+        within(card()).getByRole('heading', { name: 'Ayala' }),
+      ).toBeInTheDocument()
 
-        tapStartTrip()
-        expect(screen.queryByRole('dialog')).toBeNull()
-        expect(map().dataset.user).not.toBe('')
-        // North Avenue to Ayala is roughly 12 km by straight line.
-        expect(
-          within(panel()).getByTestId('distance-readout'),
-        ).toHaveTextContent(/km to your stop/)
-      } finally {
-        vi.useRealTimers()
-      }
+      startTrip()
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(map().dataset.user).not.toBe('')
+      // North Avenue to Ayala is roughly 12 km by straight line.
+      expect(within(card()).getByTestId('distance-readout')).toHaveTextContent(
+        /km to go/,
+      )
     })
   })
 
   describe('alarm', () => {
-    it('test alarm: unlocks sound, rings, and "Done" stops it', () => {
-      const { audio } = createFakeAudio()
-      const vibration = createFakeVibration()
-      render(
-        <App
-          locationSource={{ provider: createFakeProvider().provider }}
-          audio={audio}
-          vibration={vibration}
-          mode="app"
-          nativeApi={createFakeNativeApi()}
-          settingsStore={createMemoryStore()}
-        />,
+    it('test alarm (in Settings): unlocks sound, rings, and "Done" stops it', () => {
+      const { audio, vibration } = renderApp()
+      const settings = openSettings()
+      fireEvent.click(
+        within(settings).getByRole('button', { name: /Test alarm/ }),
       )
 
-      fireEvent.click(screen.getByRole('button', { name: copy.sound.test }))
       const dialog = screen.getByRole('alertdialog', { name: 'Para po!' })
       expect(dialog).toHaveAccessibleDescription(copy.alarm.body.test)
       expect(audio.unlock).toHaveBeenCalled()
@@ -314,10 +372,11 @@ describe('App', () => {
         notification: { title: 'Para po!', body: copy.alarm.body.test },
       })
       expect(vibration.start).toHaveBeenCalled()
-      // No snooze on a test.
+      // No snooze on a test, and Settings behind it is unreachable.
       expect(
         within(dialog).queryByRole('button', { name: copy.alarm.snooze }),
       ).toBeNull()
+      expect(settings.closest('[inert]')).not.toBeNull()
 
       fireEvent.click(
         within(dialog).getByRole('button', { name: copy.alarm.done }),
@@ -327,32 +386,23 @@ describe('App', () => {
       expect(vibration.stop).toHaveBeenCalled()
     })
 
-    it('rings with the chosen ringtone', () => {
-      const { audio } = createFakeAudio()
-      render(
-        <App
-          locationSource={{ provider: createFakeProvider().provider }}
-          audio={audio}
-          vibration={createFakeVibration()}
-          mode="app"
-          nativeApi={createFakeNativeApi()}
-          settingsStore={createMemoryStore()}
-        />,
+    it('rings with the chosen sound', () => {
+      const { audio } = renderApp()
+      const settings = openSettings()
+      fireEvent.click(within(settings).getByRole('radio', { name: 'Beeps' }))
+      fireEvent.click(
+        within(settings).getByRole('button', { name: /Test alarm/ }),
       )
-      fireEvent.change(
-        screen.getByRole('combobox', { name: copy.sound.label }),
-        {
-          target: { value: 'beeps' },
-        },
-      )
-      fireEvent.click(screen.getByRole('button', { name: copy.sound.test }))
       expect(audio.play).toHaveBeenLastCalledWith('beeps', expect.anything())
     })
 
     it('a dropped pin has no name, so the alarm shows no "where" line', () => {
       renderApp()
-      fireEvent.click(screen.getByRole('button', { name: 'tap map' }))
-      fireEvent.click(screen.getByRole('button', { name: copy.sound.test }))
+      tapMap()
+      const settings = openSettings()
+      fireEvent.click(
+        within(settings).getByRole('button', { name: /Test alarm/ }),
+      )
       expect(
         within(screen.getByRole('alertdialog')).queryByText(/away/),
       ).toBeNull()
@@ -360,91 +410,30 @@ describe('App', () => {
 
     it('shows the stop name and live distance on the alarm screen', () => {
       vi.useFakeTimers()
-      try {
-        render(
-          <App
-            locationSource={selectLocationSource('?sim')}
-            audio={createFakeAudio().audio}
-            vibration={createFakeVibration()}
-            mode="app"
-            nativeApi={createFakeNativeApi()}
-            settingsStore={createMemoryStore()}
-          />,
-        )
-        fireEvent.click(
-          screen.getByRole('button', { name: copy.sim.useStop('Ayala') }),
-        )
-        tapStartTrip()
-        fireEvent.click(screen.getByRole('button', { name: copy.sound.test }))
-        // The demo ride starts at North Avenue, about 12 km from Ayala.
-        expect(
-          within(screen.getByRole('alertdialog')).getByText(
-            /^Ayala · 1\d km away$/,
-          ),
-        ).toBeInTheDocument()
-      } finally {
-        vi.useRealTimers()
-      }
+      renderApp({ locationSource: selectLocationSource('?sim') })
+      fireEvent.click(
+        screen.getByRole('button', { name: copy.sim.useStop('Ayala') }),
+      )
+      startTrip()
+      const settings = openSettings()
+      fireEvent.click(
+        within(settings).getByRole('button', { name: /Test alarm/ }),
+      )
+      // The demo ride starts at North Avenue, about 12 km from Ayala.
+      expect(
+        within(screen.getByRole('alertdialog')).getByText(
+          /^Ayala · 1\d km away$/,
+        ),
+      ).toBeInTheDocument()
     })
   })
 
   describe('trip', () => {
-    /** Everything the trip touches, faked, with its own settings store. */
-    function renderTrip({
-      settingsStore = createMemoryStore(),
-    }: {
-      settingsStore?: ReturnType<typeof createMemoryStore>
-    } = {}) {
-      const gps = createFakeProvider()
-      const { audio } = createFakeAudio()
-      const vibration = createFakeVibration()
-      const nativeApi = createFakeNativeApi()
-      const view = render(
-        <App
-          locationSource={{ provider: gps.provider }}
-          audio={audio}
-          vibration={vibration}
-          settingsStore={settingsStore}
-          mode="app"
-          nativeApi={nativeApi}
-        />,
-      )
-      let t = Date.now()
-      /** A GPS reading `northM` m north of the tapped stop, `gapS` after the last. */
-      const ride = (northM: number, gapS = 10) => {
-        t += gapS * 1000
-        gps.emit(offsetM(TAPPED, northM, 0), { timestamp: t, accuracyM: 10 })
-      }
-      const setStop = () =>
-        fireEvent.click(screen.getByRole('button', { name: 'tap map' }))
-      const startTrip = tapStartTrip
-      return {
-        gps,
-        audio,
-        vibration,
-        nativeApi,
-        settingsStore,
-        ride,
-        setStop,
-        startTrip,
-        ...view,
-      }
-    }
-
-    it('needs a stop before it can start', () => {
-      renderTrip()
-      expect(
-        screen.getByRole('button', { name: copy.trip.start }),
-      ).toBeDisabled()
-      expect(screen.getByText(copy.trip.needStop)).toBeInTheDocument()
-    })
-
-    it('first trip: explains locking the phone, then one tap starts everything', () => {
-      const { gps, audio, nativeApi, setStop } = renderTrip()
-      setStop()
+    it('first trip: explains locking the phone, then one tap starts everything', async () => {
+      const { gps, audio, nativeApi } = renderApp()
+      tapMap()
       fireEvent.click(screen.getByRole('button', { name: copy.trip.start }))
 
-      // The first trip explains itself; its button is the starting tap.
       const intro = screen.getByRole('dialog', { name: copy.tripIntro.title })
       expect(intro).toHaveTextContent(copy.tripIntro.lockOk)
       expect(intro).toHaveTextContent(copy.tripIntro.permissions)
@@ -457,19 +446,29 @@ describe('App', () => {
       // Android 13+: the trip and alarm notifications need permission.
       expect(nativeApi.requestNotifications).toHaveBeenCalled()
       expect(gps.provider.start).toHaveBeenCalled()
-      expect(screen.getByText(copy.trip.backgroundOn)).toBeInTheDocument()
+      // The permission dialog doesn't background the app, so Para Po checks
+      // the answer itself.
+      await waitFor(() => expect(nativeApi.status).toHaveBeenCalledTimes(2))
+
+      expect(card()).toHaveTextContent(copy.trip.watching)
+      expect(within(card()).getByText(copy.location.locating)).toBeVisible()
       expect(screen.getByRole('button', { name: copy.trip.end })).toBeVisible()
+      // Mid-trip: no search, and the stop can't be cleared.
+      expect(screen.queryByRole('searchbox')).toBeNull()
       expect(
-        screen.getByRole('button', { name: copy.setup.clear }),
-      ).toBeDisabled()
+        screen.queryByRole('button', { name: copy.setup.clear }),
+      ).toBeNull()
     })
 
     it('rings by itself on arrival, and "I\'m getting off" ends the trip', () => {
-      const { gps, audio, vibration, ride, setStop, startTrip } = renderTrip()
-      setStop()
+      const { gps, audio, vibration, ride } = renderApp()
+      tapMap()
       startTrip()
       for (const n of [900, 800, 700, 600, 500, 400]) ride(n)
       expect(screen.queryByRole('alertdialog')).toBeNull()
+      expect(within(card()).getByTestId('distance-readout')).toHaveTextContent(
+        '400 m to go',
+      )
 
       ride(290)
       ride(280)
@@ -486,22 +485,21 @@ describe('App', () => {
         within(dialog).getByRole('button', { name: copy.alarm.stop }),
       )
       expect(screen.queryByRole('alertdialog')).toBeNull()
-      expect(screen.getByText(copy.trip.ended.title)).toBeInTheDocument()
+      expect(card()).toHaveTextContent(copy.trip.ended.title)
       expect(audio.stop).toHaveBeenCalled()
       expect(gps.running).toBe(false)
 
       fireEvent.click(
         screen.getByRole('button', { name: copy.trip.ended.done }),
       )
-      expect(screen.queryByText(copy.trip.ended.title)).toBeNull()
       expect(
-        screen.getByRole('heading', { name: copy.setup.emptyTitle }),
+        within(card()).getByRole('heading', { name: copy.setup.emptyTitle }),
       ).toBeInTheDocument()
     })
 
     it('says so honestly when the stop was passed between readings', () => {
-      const { ride, setStop, startTrip } = renderTrip()
-      setStop()
+      const { ride } = renderApp()
+      tapMap()
       startTrip()
       // A train with readings 30 s apart (25–37 m/s): none lands inside.
       for (const n of [2250, 1500, 750, -350, -1100]) ride(n, 30)
@@ -512,35 +510,42 @@ describe('App', () => {
 
     it('snooze rings again while the trip is on, but not after it ends', () => {
       vi.useFakeTimers()
-      try {
-        const { audio, ride, setStop, startTrip } = renderTrip()
-        setStop()
-        startTrip()
-        for (const n of [900, 290, 280]) ride(n)
-        fireEvent.click(screen.getByRole('button', { name: copy.alarm.snooze }))
-        expect(screen.queryByRole('alertdialog')).toBeNull()
-        expect(
-          screen.getByText(/^Snoozed\. Ringing again in 60 s\.$/),
-        ).toBeVisible()
+      const { audio, ride } = renderApp()
+      tapMap()
+      startTrip()
+      for (const n of [900, 290, 280]) ride(n)
+      fireEvent.click(screen.getByRole('button', { name: copy.alarm.snooze }))
+      expect(screen.queryByRole('alertdialog')).toBeNull()
+      expect(
+        screen.getByText(/^Snoozed\. Ringing again in 60 s\.$/),
+      ).toBeVisible()
 
-        act(() => vi.advanceTimersByTime(60_000))
-        expect(screen.getByRole('alertdialog')).toBeVisible()
-        expect(audio.play).toHaveBeenCalledTimes(2)
+      act(() => vi.advanceTimersByTime(60_000))
+      expect(screen.getByRole('alertdialog')).toBeVisible()
+      expect(audio.play).toHaveBeenCalledTimes(2)
 
-        // Snooze again, then end the trip: it must stay quiet.
-        fireEvent.click(screen.getByRole('button', { name: copy.alarm.snooze }))
-        fireEvent.click(screen.getByRole('button', { name: copy.trip.end }))
-        act(() => vi.advanceTimersByTime(120_000))
-        expect(screen.queryByRole('alertdialog')).toBeNull()
-        expect(audio.play).toHaveBeenCalledTimes(2)
-      } finally {
-        vi.useRealTimers()
-      }
+      // Snooze again, then end the trip: it must stay quiet.
+      fireEvent.click(screen.getByRole('button', { name: copy.alarm.snooze }))
+      fireEvent.click(screen.getByRole('button', { name: copy.trip.end }))
+      act(() => vi.advanceTimersByTime(120_000))
+      expect(screen.queryByRole('alertdialog')).toBeNull()
+      expect(audio.play).toHaveBeenCalledTimes(2)
+    })
+
+    it('"I\'m getting off" in the snooze line finishes the trip', () => {
+      vi.useFakeTimers()
+      const { ride } = renderApp()
+      tapMap()
+      startTrip()
+      for (const n of [900, 290, 280]) ride(n)
+      fireEvent.click(screen.getByRole('button', { name: copy.alarm.snooze }))
+      fireEvent.click(screen.getByRole('button', { name: copy.alarm.stop }))
+      expect(card()).toHaveTextContent(copy.trip.ended.title)
     })
 
     it('"End trip" stops everything without the "Safe travels" screen', () => {
-      const { gps, setStop, startTrip } = renderTrip()
-      setStop()
+      const { gps } = renderApp()
+      tapMap()
       startTrip()
       fireEvent.click(screen.getByRole('button', { name: copy.trip.end }))
       expect(gps.running).toBe(false)
@@ -551,8 +556,8 @@ describe('App', () => {
     })
 
     it('tells you when the trip starts at the stop', () => {
-      const { ride, setStop, startTrip } = renderTrip()
-      setStop()
+      const { ride } = renderApp()
+      tapMap()
       startTrip()
       ride(50)
       expect(
@@ -563,14 +568,14 @@ describe('App', () => {
 
     it('shows the intro only once, ever', () => {
       const settingsStore = createMemoryStore()
-      const first = renderTrip({ settingsStore })
-      first.setStop()
-      first.startTrip()
+      const first = renderApp({ settingsStore })
+      tapMap()
+      startTrip()
       fireEvent.click(screen.getByRole('button', { name: copy.trip.end }))
       first.unmount()
 
-      const again = renderTrip({ settingsStore })
-      again.setStop()
+      renderApp({ settingsStore })
+      tapMap()
       fireEvent.click(screen.getByRole('button', { name: copy.trip.start }))
       expect(
         screen.queryByRole('dialog', { name: copy.tripIntro.title }),
@@ -578,8 +583,8 @@ describe('App', () => {
     })
 
     it('"Not now" on the intro starts nothing and asks again next time', () => {
-      const { gps, setStop } = renderTrip()
-      setStop()
+      const { gps } = renderApp()
+      tapMap()
       fireEvent.click(screen.getByRole('button', { name: copy.trip.start }))
       fireEvent.click(
         screen.getByRole('button', { name: copy.tripIntro.cancel }),
@@ -592,8 +597,8 @@ describe('App', () => {
     })
 
     it('makes the app behind a dialog unreachable (inert)', () => {
-      const { setStop } = renderTrip()
-      setStop()
+      renderApp()
+      tapMap()
       fireEvent.click(screen.getByRole('button', { name: copy.trip.start }))
       expect(
         screen
@@ -607,8 +612,8 @@ describe('App', () => {
     })
 
     it('announces milestones for screen readers on the way in', () => {
-      const { ride, setStop, startTrip } = renderTrip()
-      setStop()
+      const { ride } = renderApp()
+      tapMap()
       startTrip()
       const live = () => screen.getByTestId('trip-announcer').textContent
       ride(1200)
@@ -620,17 +625,9 @@ describe('App', () => {
       expect(live()).toBe('500 m to your stop')
     })
 
-    it('offers a demo ride on the start screen', () => {
-      renderTrip()
-      expect(screen.getByRole('link', { name: copy.demo.try })).toHaveAttribute(
-        'href',
-        '/?sim=edsa&speed=10',
-      )
-    })
-
     it('records nothing unless the rider opts in', () => {
-      const { ride, setStop, startTrip } = renderTrip()
-      setStop()
+      const { ride } = renderApp()
+      tapMap()
       startTrip()
       expect(screen.queryByText(copy.record.recording)).toBeNull()
       for (const n of [900, 290, 280]) ride(n)
@@ -640,7 +637,7 @@ describe('App', () => {
       ).toBeNull()
     })
 
-    it('opt-in ride log: records the trip, then downloads or discards it', () => {
+    it('opt-in ride log (in Settings): records the trip, then downloads or discards it', () => {
       const createObjectURL = vi.fn((_blob: Blob) => 'blob:ride')
       Object.defineProperty(URL, 'createObjectURL', {
         value: createObjectURL,
@@ -658,17 +655,23 @@ describe('App', () => {
         })
 
       try {
-        const { ride, setStop, startTrip } = renderTrip()
+        const { ride } = renderApp()
         fireEvent.click(
-          screen.getByRole('checkbox', { name: copy.record.label }),
+          within(openSettings()).getByRole('switch', {
+            name: copy.record.label,
+          }),
         )
-        setStop()
+        closeSettings()
+        tapMap()
         startTrip()
         expect(screen.getByText(copy.record.recording)).toBeInTheDocument()
         // Can't change it mid-trip.
         expect(
-          screen.getByRole('checkbox', { name: copy.record.label }),
+          within(openSettings()).getByRole('switch', {
+            name: copy.record.label,
+          }),
         ).toBeDisabled()
+        closeSettings()
 
         for (const n of [900, 800, 290, 280]) ride(n)
         fireEvent.click(screen.getByRole('button', { name: copy.alarm.stop }))
@@ -692,21 +695,15 @@ describe('App', () => {
       }
     })
 
-    it('remembers the radius and ringtone for next time', () => {
+    it('remembers the distance and sound for next time', () => {
       const settingsStore = createMemoryStore()
-      const first = renderTrip({ settingsStore })
+      const first = renderApp({ settingsStore })
+      const settings = openSettings()
       fireEvent.change(
-        screen.getByRole('slider', { name: copy.radius.label }),
-        {
-          target: { value: '650' },
-        },
+        within(settings).getByRole('slider', { name: copy.radius.label }),
+        { target: { value: '650' } },
       )
-      fireEvent.change(
-        screen.getByRole('combobox', { name: copy.sound.label }),
-        {
-          target: { value: 'bell' },
-        },
-      )
+      fireEvent.click(within(settings).getByRole('radio', { name: 'Bell' }))
       expect(settingsStore.read(SETTINGS_KEY)).toEqual({
         radiusM: 650,
         ringtoneId: 'bell',
@@ -715,34 +712,172 @@ describe('App', () => {
       })
       first.unmount()
 
-      renderTrip({ settingsStore })
+      renderApp({ settingsStore })
+      tapMap()
+      // A custom distance shows up as its own chip.
       expect(
-        screen.getByRole('slider', { name: copy.radius.label }),
-      ).toHaveValue('650')
+        within(card()).getByRole('button', { name: '650 m' }),
+      ).toHaveAttribute('aria-pressed', 'true')
       expect(
-        screen.getByRole('combobox', { name: copy.sound.label }),
-      ).toHaveValue('bell')
+        within(openSettings()).getByRole('radio', { name: 'Bell' }),
+      ).toHaveAttribute('aria-checked', 'true')
+    })
+  })
+
+  describe('settings', () => {
+    it('opens full screen, and Back returns to the map', () => {
+      renderApp()
+      const settings = openSettings()
+      expect(
+        screen.getByRole('button', { name: copy.settings.back }),
+      ).toHaveFocus()
+      expect(
+        screen
+          .getByRole('heading', { level: 1, name: 'Para Po' })
+          .closest('[inert]'),
+      ).not.toBeNull()
+      expect(
+        within(settings).getByText(copy.settings.version(__APP_VERSION__)),
+      ).toBeInTheDocument()
+
+      closeSettings()
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(
+        screen.getByRole('button', { name: copy.settings.open }),
+      ).toHaveFocus()
+    })
+
+    it('shows the phone setup, ticked when all is well', async () => {
+      renderApp()
+      const settings = openSettings()
+      const phone = await within(settings).findByRole('region', {
+        name: copy.settings.phone,
+      })
+      expect(within(phone).getAllByText(copy.settings.on)).toHaveLength(3)
+      expect(within(phone).queryByRole('button')).toBeNull()
+    })
+
+    it('flags an alarm problem on the map, and Fix leads to the right switch', async () => {
+      // After the first trip, when Para Po has asked for permissions.
+      const settingsStore = createMemoryStore()
+      settingsStore.write(SETTINGS_KEY, { introSeen: true })
+      const { nativeApi } = renderApp({
+        settingsStore,
+        native: { notificationsGranted: false, fullScreenIntentAllowed: false },
+      })
+      const warning = await screen.findByText(copy.status.alarmSetup)
+      fireEvent.click(
+        within(warning.closest('[role="status"]')!).getByRole('button', {
+          name: copy.status.fix,
+        }),
+      )
+      const settings = screen.getByRole('dialog', { name: copy.settings.title })
+      fireEvent.click(
+        within(settings).getByRole('button', {
+          name: copy.settings.fixWhat(copy.settings.notifications),
+        }),
+      )
+      expect(nativeApi.openAppSettings).toHaveBeenCalled()
+      fireEvent.click(
+        within(settings).getByRole('button', {
+          name: copy.settings.fixWhat(copy.settings.fullScreen),
+        }),
+      )
+      expect(nativeApi.openFullScreenIntentSettings).toHaveBeenCalled()
+    })
+
+    it('suggests unrestricted battery once, after the first trip', async () => {
+      const settingsStore = createMemoryStore()
+      settingsStore.write(SETTINGS_KEY, { introSeen: true })
+      renderApp({ settingsStore, native: { batteryUnrestricted: false } })
+      const tip = await screen.findByText(copy.status.batteryTip)
+      fireEvent.click(
+        within(tip.closest('[role="status"]')!).getByRole('button', {
+          name: copy.status.fix,
+        }),
+      )
+      expect(
+        screen.getByRole('dialog', { name: copy.settings.title }),
+      ).toBeInTheDocument()
+      closeSettings()
+      expect(screen.queryByText(copy.status.batteryTip)).toBeNull()
+      expect(settingsStore.read(SETTINGS_KEY)).toMatchObject({
+        batteryTipDismissed: true,
+      })
+    })
+
+    it('switches to the demo ride', () => {
+      const { navigate } = renderApp()
+      fireEvent.click(
+        within(openSettings()).getByRole('button', {
+          name: new RegExp(copy.settings.demo),
+        }),
+      )
+      expect(navigate).toHaveBeenCalledWith('/?sim=edsa&speed=10')
+    })
+
+    it('offers the way back to real GPS during a demo ride', () => {
+      vi.useFakeTimers()
+      const { navigate } = renderApp({
+        locationSource: selectLocationSource('?sim'),
+      })
+      fireEvent.click(
+        within(openSettings()).getByRole('button', {
+          name: new RegExp(copy.settings.exitDemo),
+        }),
+      )
+      expect(navigate).toHaveBeenCalledWith('/')
+    })
+  })
+
+  describe('Android back button', () => {
+    it('closes Settings, then sends the app to the background', () => {
+      const { back } = renderApp()
+      openSettings()
+      back.press()
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(back.backButton.minimize).not.toHaveBeenCalled()
+      back.press()
+      expect(back.backButton.minimize).toHaveBeenCalledOnce()
+    })
+
+    it('closes the first-trip intro without starting', () => {
+      const { back, gps } = renderApp()
+      tapMap()
+      fireEvent.click(screen.getByRole('button', { name: copy.trip.start }))
+      back.press()
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(gps.provider.start).not.toHaveBeenCalled()
+    })
+
+    it('never ends a trip or silences a ringing alarm', () => {
+      const { back, ride } = renderApp()
+      tapMap()
+      startTrip()
+      back.press()
+      expect(back.backButton.minimize).toHaveBeenCalledOnce()
+      expect(screen.getByRole('button', { name: copy.trip.end })).toBeVisible()
+
+      for (const n of [900, 290, 280]) ride(n)
+      back.press()
+      expect(screen.getByRole('alertdialog')).toBeVisible()
+      expect(back.backButton.minimize).toHaveBeenCalledOnce()
     })
   })
 
   describe('in the browser preview', () => {
     function renderPreview() {
       vi.useFakeTimers()
-      const { audio } = createFakeAudio()
       render(
         <App
           locationSource={selectLocationSource('', { mode: 'preview' })}
-          audio={audio}
+          audio={createFakeAudio().audio}
           vibration={createFakeVibration()}
           settingsStore={createMemoryStore()}
           mode="preview"
         />,
       )
-      return { audio }
     }
-    afterEach(() => {
-      vi.useRealTimers()
-    })
 
     it('says it is a preview and links to the Android app', () => {
       renderPreview()
@@ -760,19 +895,24 @@ describe('App', () => {
       expect(
         screen.getByRole('region', { name: copy.sim.label }),
       ).toBeInTheDocument()
-      expect(screen.queryByRole('link', { name: copy.demo.exit })).toBeNull()
-      expect(screen.queryByRole('link', { name: copy.demo.try })).toBeNull()
+      expect(screen.queryByRole('link', { name: copy.sim.exit })).toBeNull()
+      const settings = openSettings()
+      expect(
+        within(settings).queryByRole('region', { name: copy.settings.tryIt }),
+      ).toBeNull()
+      expect(
+        within(settings).queryByRole('region', { name: copy.settings.phone }),
+      ).toBeNull()
     })
 
-    it('starts the trip straight away (no intro, no Android notices)', () => {
+    it('starts the trip straight away (no intro, no Android wording)', () => {
       renderPreview()
       fireEvent.click(
         screen.getByRole('button', { name: copy.sim.useStop('Ayala') }),
       )
       fireEvent.click(screen.getByRole('button', { name: copy.trip.start }))
       expect(screen.queryByRole('dialog')).toBeNull()
-      expect(screen.getByRole('button', { name: copy.trip.end })).toBeVisible()
-      expect(screen.queryByText(copy.trip.backgroundOn)).toBeNull()
+      expect(card()).toHaveTextContent(copy.trip.watchingPreview)
     })
   })
 })

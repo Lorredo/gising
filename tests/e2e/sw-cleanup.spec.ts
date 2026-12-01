@@ -31,5 +31,5 @@ test('an old PWA install cleans itself up', async ({ page }) => {
       { timeout: 10_000 },
     )
     .toEqual({ registrations: 0, caches: 0 })
-  await expect(page.getByRole('button', { name: 'Start trip' })).toBeVisible()
+  await expect(page.getByRole('searchbox')).toBeVisible()
 })

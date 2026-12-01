@@ -11,6 +11,8 @@
  *   DayNight, so the WebView reports it.)
  */
 :root {
+  /* Native controls (sliders, scrollbars) follow light/dark too. */
+  color-scheme: light dark;
   --pp-canvas: #ffffff;
   --pp-surface: #f4f4f5;
   --pp-line: #e4e4e7;
@@ -102,7 +104,7 @@
   }
 
   body {
-    @apply bg-paper font-sans text-ink antialiased;
+    @apply bg-canvas font-sans text-fg antialiased;
   }
 }
 
@@ -124,25 +126,6 @@
   }
 }
 
-/* Map buttons: floating, borderless, following the theme. */
-.leaflet-bar.leaflet-control-zoom {
-  border: 0;
-  border-radius: 9999px;
-  overflow: hidden;
-  box-shadow: var(--pp-shadow);
-}
-.leaflet-bar.leaflet-control-zoom a {
-  width: 44px;
-  height: 44px;
-  line-height: 44px;
-  border: 0;
-  background: var(--pp-canvas);
-  color: var(--pp-fg);
-  font-size: 20px;
-}
-.leaflet-bar.leaflet-control-zoom a:first-child {
-  border-bottom: 1px solid var(--pp-line);
-}
 .leaflet-container .leaflet-control-attribution {
   background: color-mix(in srgb, var(--pp-canvas) 80%, transparent);
   color: var(--pp-muted);
@@ -153,12 +136,8 @@
   color: var(--pp-fg);
 }
 
-/*
- * On short screens the map is small and the zoom buttons collide with the
- * search bar. Phones can pinch to zoom, so drop the buttons there.
- */
-@media (max-height: 740px) and (pointer: coarse) {
-  .leaflet-control-zoom {
-    display: none;
-  }
+/* Locate button and attribution sit just above the trip card (MapView). */
+.leaflet-container .leaflet-bottom {
+  bottom: var(--pp-map-bottom, 0px);
+  transition: bottom 150ms ease;
 }

@@ -36,13 +36,12 @@ test('demo ride: the alarm rings by itself at Ayala', async ({ page }) => {
       )
     })
     .toBe(true)
-  // During a trip the settings fold away to give the map room.
+  // During a trip the card is just the distance and End trip.
+  await expect(page.getByTestId('distance-readout')).toContainText('to go')
+  await expect(page.getByRole('searchbox')).toHaveCount(0)
   await expect(
-    page.getByText(/^Alarm settings · 300 m · Jeepney beep$/),
-  ).toBeVisible()
-  await expect(
-    page.getByRole('slider', { name: 'Alert me within' }),
-  ).toBeHidden()
+    page.getByRole('group', { name: 'Alert me within' }),
+  ).toHaveCount(0)
 
   const alarm = page.getByRole('alertdialog', { name: 'Para po!' })
   await expect(alarm).toBeVisible({ timeout: 20_000 })
@@ -54,7 +53,9 @@ test('demo ride: the alarm rings by itself at Ayala', async ({ page }) => {
   await expect(page.getByText('Ingat! Safe travels.')).toBeVisible()
 
   await page.getByRole('button', { name: 'Plan another trip' }).click()
-  await expect(page.getByRole('button', { name: 'Start trip' })).toBeDisabled()
+  await expect(
+    page.getByRole('heading', { name: 'Where are you getting off?' }),
+  ).toBeVisible()
 })
 
 test('snooze, then End trip: it stays quiet', async ({ page }) => {

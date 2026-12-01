@@ -13,8 +13,9 @@ type AlarmOverlayProps = {
 }
 
 /**
- * Full-screen alarm. Big, high-contrast, and operable with one thumb while
- * standing in a moving jeepney.
+ * Full-screen alarm in the accent colour, the one screen that's all amber.
+ * Big, high-contrast (near-black on amber is about 11:1), and operable with
+ * one thumb while standing in a moving jeepney.
  */
 export function AlarmOverlay({
   reason,
@@ -42,7 +43,7 @@ export function AlarmOverlay({
       aria-modal="true"
       aria-labelledby={titleId}
       aria-describedby={bodyId}
-      className="fixed inset-0 z-[3000] flex flex-col items-center bg-alarm-red px-6 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-white"
+      className="fixed inset-0 z-[3000] flex flex-col items-center bg-accent px-6 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-on-accent"
     >
       <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
         <BellIcon />
@@ -56,7 +57,7 @@ export function AlarmOverlay({
         <p id={bodyId} className="max-w-xs text-xl font-semibold">
           {copy.alarm.body[reason]}
         </p>
-        {where && <p className="text-base text-white/90">{where}</p>}
+        {where && <p className="text-base">{where}</p>}
       </div>
 
       <div className="w-full max-w-sm space-y-3">
@@ -64,7 +65,7 @@ export function AlarmOverlay({
           ref={stopRef}
           type="button"
           onClick={onStop}
-          className="w-full rounded-2xl bg-white px-6 py-5 text-xl font-bold text-alarm-red shadow-lg focus-visible:ring-4 focus-visible:ring-jeep-yellow focus-visible:outline-none"
+          className="w-full rounded-2xl bg-on-accent px-6 py-5 text-xl font-bold text-accent focus-visible:ring-4 focus-visible:ring-on-accent focus-visible:ring-offset-4 focus-visible:ring-offset-accent focus-visible:outline-none"
         >
           {reason === 'test' ? copy.alarm.done : copy.alarm.stop}
         </button>
@@ -72,7 +73,7 @@ export function AlarmOverlay({
           <button
             type="button"
             onClick={onSnooze}
-            className="w-full rounded-2xl border-2 border-white/80 px-6 py-4 text-lg font-semibold text-white focus-visible:ring-4 focus-visible:ring-jeep-yellow focus-visible:outline-none"
+            className="w-full rounded-2xl px-6 py-4 text-lg font-semibold text-on-accent underline-offset-4 hover:underline focus-visible:ring-4 focus-visible:ring-on-accent focus-visible:outline-none"
           >
             {copy.alarm.snooze}
           </button>

@@ -22,7 +22,7 @@ This is the living plan for Para Po, a web-based destination alarm (PWA) for jee
 | M8 Resilience and polish                       | ✅ Done                             |
 | M9 Real-ride field test and portfolio README   | 🟡 In progress: field test pending  |
 | M10 Para Po for Android (Capacitor)            | ✅ Done: Samsung field test pending |
-| M11 Android-first, minimalist redesign         | 🟡 In progress: R2 of R5 done       |
+| M11 Android-first, minimalist redesign         | 🟡 In progress: R4 of R5 done       |
 
 ## Goals and constraints
 
@@ -250,15 +250,15 @@ The Android app is the product now. The website stays only as a preview that pla
   - `src/components/ui/` building blocks (Button, IconButton, Chip, Card, ListGroup, Toggle, StatusPill, Sheet), each tested;
   - grey map tiles (inverted in dark mode), an amber pin and radius;
   - Android: day/night window and splash colours. The DayNight theme makes the WebView report dark mode, and Capacitor 8 already draws edge-to-edge on WebView 140+.
-- [ ] **R3 main screen:**
-  - full-screen map, search pill, one bottom card per trip state;
-  - radius chips;
-  - one status slot (`pickStatus`);
-  - amber alarm screen.
-- [ ] **R4 settings:**
-  - a Settings screen (sound, distance, phone setup, demo, testing tools, about);
-  - Android back button;
-  - restyled first-trip sheet.
+- [x] **R3 main screen** and **R4 settings** (shipped together, so no build had controls with nowhere to go):
+  - full-screen map with no header or zoom buttons; a search pill and Settings button on top; one card per trip state at the bottom (planning, stop set, on the way, finished);
+  - radius chips (300 m, 500 m, 1 km; a custom distance from Settings shows as its own chip);
+  - one status line chosen by `pickStatus` (snooze, blocked location, alarm setup, GPS problems, ride log, offline, and so on), fully unit-tested;
+  - amber full-screen alarm;
+  - Settings: sound list (tap to hear), Test alarm, alert distance, phone setup with Fix buttons, demo ride, GPS log and diagnostics, about;
+  - Android back button (`@capacitor/app`): closes Settings or the intro, else backgrounds the app; never ends a trip or silences an alarm;
+  - the first-trip sheet restyled with icons;
+  - verified on the emulator in light and dark mode: a locked demo ride woke the screen with the amber alarm at alarm volume.
 - [ ] **R5 release:**
   - remove the PWA plugin;
   - new screenshots, README;
@@ -339,6 +339,11 @@ Choices made during the build, and why.
 | M11  | Grey map via a CSS filter on OSM's tiles                                          | Matches the monochrome UI and makes the amber pin pop, with no new tile provider, API key or caching. Inverted for dark mode; checked on the emulator and it reads well.                                                                                                            |
 | M11  | `lucide-react` icons, pinned to a release a few weeks old                         | Consistent line icons instead of emoji; tree-shaken, ISC licence. Pinning an older exact version avoids pulling in a just-published release.                                                                                                                                        |
 | M11  | Splash qualifiers `drawable-port-night-*`, not `drawable-night-port-*`            | Found by the Gradle build: Android requires orientation before night mode in resource folder names.                                                                                                                                                                                 |
+| M11  | One status line, picked by priority (`pickStatus`)                                | The old panel could stack five notices at once. A pure function choosing the most important one keeps the screen calm and is easy to test exhaustively.                                                                                                                             |
+| M11  | Alarm-setup warning and battery tip wait until after the first trip               | Found on the emulator: a fresh install warned "may not be able to ring" before Para Po had even asked for notifications.                                                                                                                                                            |
+| M11  | Re-check permissions after the notification dialog                                | Found on the emulator: the system dialog doesn't background the app, so the "visible again" check never ran and a stale warning stayed up.                                                                                                                                          |
+| M11  | Re-frame the map for layout changes only within 1.5 s of a focus request          | Found on the emulator: when the card changed height at the end of a ride, the map flew back to where the ride started (an old request).                                                                                                                                             |
+| M11  | No zoom buttons                                                                   | Pinch (phone) or scroll (desktop preview) zooms; the buttons were clutter and collided with the floating UI.                                                                                                                                                                        |
 
 ## Risks and mitigations
 

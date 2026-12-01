@@ -14,12 +14,12 @@ export function RadiusSlider({ value, onChange }: RadiusSliderProps) {
   const label = formatDistance(value)
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2 px-4 py-3">
       <div className="flex items-baseline justify-between">
-        <label htmlFor={id} className="text-sm font-semibold text-ink">
+        <label htmlFor={id} className="font-medium text-fg">
           {copy.radius.label}
         </label>
-        <output htmlFor={id} className="text-lg font-bold text-navy">
+        <output htmlFor={id} className="font-semibold text-fg tabular-nums">
           {label}
         </output>
       </div>
@@ -42,13 +42,13 @@ export function RadiusSlider({ value, onChange }: RadiusSliderProps) {
             ),
           )
         }
-        className="h-2 w-full cursor-pointer accent-navy"
+        className="h-2 w-full cursor-pointer accent-fg"
       />
-      <div className="flex justify-between text-xs text-ink/70" aria-hidden>
+      <div className="flex justify-between text-xs text-muted" aria-hidden>
         <span>{formatDistance(RADIUS_MIN_M)}</span>
         <span>{formatDistance(RADIUS_MAX_M)}</span>
       </div>
-      <p id={hintId} className="text-xs text-ink/70">
+      <p id={hintId} className="text-sm text-muted">
         {copy.radius.hint}
       </p>
     </div>

@@ -49,10 +49,17 @@ const audioState = (page: Page) =>
     oscillators: window.__audio.oscillators,
   }))
 
+/** Test alarm and the sounds live in Settings. */
+async function openSettings(page: Page) {
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible()
+}
+
 test('no audio context is created until the user taps', async ({ page }) => {
   await instrument(page)
   await page.goto('/')
-  await expect(page.getByRole('button', { name: 'Test alarm' })).toBeVisible()
+  await openSettings(page)
+  await expect(page.getByRole('button', { name: /Test alarm/ })).toBeVisible()
   expect((await audioState(page)).contexts).toBe(0)
 })
 
@@ -61,8 +68,9 @@ test('test alarm plays real Web Audio, vibrates, and stops', async ({
 }) => {
   await instrument(page)
   await page.goto('/')
+  await openSettings(page)
 
-  await page.getByRole('button', { name: 'Test alarm' }).click()
+  await page.getByRole('button', { name: /Test alarm/ }).click()
   const dialog = page.getByRole('alertdialog', { name: 'Para po!' })
   await expect(dialog).toBeVisible()
   await expect(dialog).toContainText('This is how your alarm will sound.')
@@ -92,19 +100,16 @@ test('test alarm plays real Web Audio, vibrates, and stops', async ({
   expect((await audioState(page)).oscillators).toBe(afterStop)
 })
 
-test('preview plays one cycle of the chosen sound', async ({ page }) => {
+test('choosing a sound plays it once', async ({ page }) => {
   await instrument(page)
   await page.goto('/')
+  await openSettings(page)
 
-  await page.getByLabel('Alarm sound').selectOption('chime')
-  await page.getByRole('button', { name: 'Preview' }).click()
-  await expect(
-    page.getByRole('button', { name: 'Stop', exact: true }),
-  ).toBeVisible()
+  await page.getByRole('radio', { name: 'Chime' }).click()
+  await expect(page.getByRole('radio', { name: 'Chime' })).toBeChecked()
+  await expect(page.getByLabel('Playing')).toBeVisible()
 
-  // Chime is 4 notes, then the button resets on its own.
-  await expect(page.getByRole('button', { name: 'Preview' })).toBeVisible({
-    timeout: 4000,
-  })
+  // Chime is 4 notes, then the "playing" mark goes away on its own.
+  await expect(page.getByLabel('Playing')).toHaveCount(0, { timeout: 4000 })
   expect((await audioState(page)).oscillators).toBe(4)
 })

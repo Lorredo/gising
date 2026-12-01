@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
 import { FOCUS_RING } from './focus'
 
 type IconButtonProps = Omit<
@@ -10,6 +10,7 @@ type IconButtonProps = Omit<
   icon: ReactNode
   /** `floating` sits on the map with a shadow; `plain` sits inside a card. */
   look?: 'floating' | 'plain'
+  ref?: Ref<HTMLButtonElement>
 }
 
 export function IconButton({

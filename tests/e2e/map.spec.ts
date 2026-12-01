@@ -13,7 +13,7 @@ test('shows the map with OpenStreetMap attribution', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'OpenStreetMap' })).toBeVisible()
 })
 
-test('tap sets the stop, slider resizes the circle, clear removes it', async ({
+test('tap sets the stop, the chips resize the circle, clear removes it', async ({
   page,
 }) => {
   const map = page.locator('.leaflet-container')
@@ -32,20 +32,23 @@ test('tap sets the stop, slider resizes the circle, clear removes it', async ({
 
   await expect(pin).toBeVisible()
   await expect(circle).toHaveCount(1)
-  await expect(page.getByRole('heading', { name: 'Your stop' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Dropped pin' })).toBeVisible()
 
   const before = await circle.boundingBox()
-  await page.getByRole('slider', { name: 'Alert me within' }).fill('1500')
-  await expect(page.locator('output')).toHaveText('1.5 km')
+  await page.getByRole('button', { name: '1 km' }).click()
+  await expect(page.getByRole('button', { name: '1 km' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
   await expect
     .poll(async () => (await circle.boundingBox())?.width ?? 0)
     .toBeGreaterThan((before?.width ?? 0) * 3)
 
   // Tapping somewhere else moves the pin rather than adding a second one.
-  await map.click(at(0.65, 0.8))
+  await map.click(at(0.65, 0.45))
   await expect(pin).toHaveCount(1)
 
-  await page.getByRole('button', { name: 'Clear' }).click()
+  await page.getByRole('button', { name: 'Clear stop' }).click()
   await expect(pin).toHaveCount(0)
   await expect(circle).toHaveCount(0)
 })
@@ -71,7 +74,7 @@ test('loads without console errors', async ({ page }) => {
   })
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto('/')
-  await expect(page.getByRole('button', { name: 'Start trip' })).toBeVisible()
+  await expect(page.getByRole('searchbox')).toBeVisible()
   await page.waitForTimeout(1000)
   // Tile requests are aborted on purpose in these tests; ignore those.
   expect(errors.filter((e) => !e.includes('ERR_FAILED'))).toEqual([])

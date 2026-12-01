@@ -126,7 +126,7 @@ describe('StatusPill', () => {
   it('is a polite status, with an optional action', () => {
     const onClick = vi.fn()
     render(
-      <StatusPill tone="warning" action={{ label: 'Fix', onClick }}>
+      <StatusPill tone="warning" actions={[{ label: 'Fix', onClick }]}>
         Alarm may not ring
       </StatusPill>,
     )

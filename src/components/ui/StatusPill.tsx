@@ -7,8 +7,8 @@ export type StatusTone = 'info' | 'warning' | 'error'
 type StatusPillProps = {
   tone?: StatusTone
   children: ReactNode
-  /** One optional action, like "Fix" or "OK". */
-  action?: { label: string; onClick: () => void }
+  /** Optional actions, like "Fix" or "OK". Keep it to one or two. */
+  actions?: Array<{ label: string; onClick: () => void }>
 }
 
 const ICONS = {
@@ -26,7 +26,7 @@ const ICONS = {
 export function StatusPill({
   tone = 'info',
   children,
-  action,
+  actions = [],
 }: StatusPillProps) {
   return (
     <div
@@ -35,15 +35,16 @@ export function StatusPill({
     >
       <span className="shrink-0">{ICONS[tone]}</span>
       <span className="min-w-0 flex-1">{children}</span>
-      {action && (
+      {actions.map((action) => (
         <button
+          key={action.label}
           type="button"
           onClick={action.onClick}
-          className={`-my-1 shrink-0 rounded-full bg-surface px-3 py-1.5 text-sm font-semibold ${FOCUS_RING}`}
+          className={`-my-1 min-h-9 shrink-0 rounded-full bg-surface px-3 text-sm font-semibold ${FOCUS_RING}`}
         >
           {action.label}
         </button>
-      )}
+      ))}
     </div>
   )
 }
