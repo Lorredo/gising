@@ -30,7 +30,10 @@ jobs:
       - name: Unit tests (with the 100% gate on src/lib/geo)
         run: npm run coverage
 
+      # The end-to-end tests block map requests, so skip the 40 MB map file.
       - run: npm run build
+        env:
+          PARA_PO_SKIP_TILES: '1'
 
       - name: Install Playwright's Chromium
         run: npx playwright install --with-deps chromium

@@ -1,0 +1,10 @@
+{
+  "file": "mega-manila.pmtiles",
+  "release": "map-data-2026-11-30",
+  "url": "https://github.com/Lorredo/para-po/releases/download/map-data-2026-11-30/mega-manila.pmtiles",
+  "sha256": "939de51576a61675817b6e224c2fb5207f50f30119d254c018314b0f2e819df8",
+  "bytes": 39920952,
+  "source": "https://build.protomaps.com/20261130.pmtiles",
+  "bbox": [120.55, 13.95, 121.65, 15.2],
+  "maxzoom": 14
+}

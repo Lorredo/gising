@@ -23,6 +23,7 @@ This is the living plan for Para Po, a web-based destination alarm (PWA) for jee
 | M9 Real-ride field test and portfolio README   | 🟡 In progress: field test pending  |
 | M10 Para Po for Android (Capacitor)            | ✅ Done: Samsung field test pending |
 | M11 Android-first, minimalist redesign         | ✅ Done: Samsung field test pending |
+| M12 Protomaps map (MapLibre, self-hosted file) | 🟡 In progress: P1 map data done    |
 
 ## Goals and constraints
 
@@ -268,6 +269,19 @@ The Android app is the product now. The website stays only as a preview that pla
   - v1.1.0 APK on GitHub Releases, signed with the same key, so it installs over 1.0.0.
 - [ ] **Waiting on you:** install v1.1.0 on the Samsung phone; a demo ride locked in a pocket, Test alarm on silent, and dark mode.
 
+### 🟡 M12: Protomaps map
+
+The street map moves off OpenStreetMap's volunteer tile server onto a self-hosted [Protomaps](https://protomaps.com) vector map, drawn with MapLibre GL JS. The data is still OpenStreetMap; the grey and black map styles now come built in instead of through a CSS filter.
+
+- [x] **P1 map data:**
+  - `scripts/tiles/extract.mjs` cuts Mega Manila (bbox `120.55,13.95,121.65,15.20`, zoom 0–14, 38 MB) out of Protomaps' daily planet build over range requests, then checks sample tiles byte-for-byte against the source;
+  - the file lives on the `map-data-2026-11-30` prerelease, pinned by size and SHA-256 in `scripts/tiles/map-data.json`;
+  - the website build downloads it into `dist/tiles/` (`scripts/fetch-tiles.mjs`, cached); `vercel.json` adds CORS for the app;
+  - map fonts (Noto Sans, Latin) and icons for the `grayscale` and `black` styles are in `public/map/`;
+  - how to refresh the map: `scripts/tiles/README.md`.
+- [ ] **P2 MapLibre:** replace Leaflet; circles from `src/lib/geo`; a "street map covers Mega Manila only" line outside the area; e2e on the new map; emulator check.
+- [ ] **P3 release:** README, screenshots, v1.2.0 APK.
+
 ## Stretch features (after the MVP)
 
 - Saved favourite destinations (IndexedDB)
@@ -350,6 +364,11 @@ Choices made during the build, and why.
 | M11  | No zoom buttons                                                                           | Pinch (phone) or scroll (desktop preview) zooms; the buttons were clutter and collided with the floating UI.                                                                                                                                                                        |
 | M11  | Keep the self-destroying service worker for now, instead of removing the PWA plugin in R5 | It went live the same day; old installs only pick it up the next time they open the site. Removing it too soon could leave them on the stale cached app. Remove it in a few months.                                                                                                 |
 | M11  | README screenshots from the Android app on an emulator; the GIF from the browser preview  | The app is the product, so its screenshots should be the app; the preview GIF shows exactly what a visitor can try.                                                                                                                                                                 |
+| M12  | Self-host the Protomaps map file instead of using the Protomaps API                       | No API key in a public repo and APK, no non-commercial-use limit or request quota, and still $0. The trade-off: a map file per area, so the street map covers Mega Manila only.                                                                                                     |
+| M12  | Mega Manila at zoom 14 (38 MB), not Metro Manila at zoom 15 (53 MB)                       | Covers the commuter belt (Bulacan, Rizal, Cavite, Laguna) where riders start and end trips. Vector tiles keep zooming in past z14; only the smallest places and building outlines thin out.                                                                                         |
+| M12  | Store the map file on a GitHub prerelease, not in git                                     | A 38 MB binary in git would bloat every clone, again at every refresh. The build pins it by SHA-256. `--latest=false` keeps `releases/latest` pointing at the APK.                                                                                                                  |
+| M12  | Our own extract script instead of the `pmtiles` CLI                                       | Running the downloaded Go binary wasn't allowed here. A ~300-line Node script on the `pmtiles` library does the same cut and verifies its output against the source, and anyone can rerun it with `npm run tiles:extract`.                                                          |
+| M12  | Don't put the map file in the APK; the app streams it from the website                    | Capacitor's Android local server answers range requests with the rest of the file instead of the requested bytes ([capacitor#8371](https://github.com/ionic-team/capacitor/issues/8371), open). An offline map is a later option.                                                   |
 
 ## Risks and mitigations
 

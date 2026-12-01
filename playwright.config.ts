@@ -38,7 +38,8 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
     },
     {
-      command: `npm run build && npx vite preview --port ${PREVIEW_PORT} --strictPort`,
+      // The specs block map requests, so skip downloading the map file.
+      command: `PARA_PO_SKIP_TILES=1 npm run build && npx vite preview --port ${PREVIEW_PORT} --strictPort`,
       url: `http://localhost:${PREVIEW_PORT}`,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
