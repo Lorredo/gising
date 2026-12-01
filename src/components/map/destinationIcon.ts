@@ -1,10 +1,9 @@
-import { divIcon } from 'leaflet'
+import { copy } from '../../content/copy'
 
 /**
  * The stop pin: amber (the one accent colour) with a near-black bell and a
  * white outline, so it stands out on the grey map in light and dark mode.
- * An inline-SVG divIcon also avoids Leaflet's default marker images, whose
- * paths break under bundlers like Vite.
+ * Its tip is at the bottom centre, where the stop is.
  */
 const pinSvg = `
 <svg xmlns="http://www.w3.org/2000/svg" width="36" height="48" viewBox="0 0 36 48" aria-hidden="true">
@@ -15,9 +14,21 @@ const pinSvg = `
   <circle cx="18" cy="26.6" r="1.9" fill="#111111"/>
 </svg>`
 
-export const destinationIcon = divIcon({
-  className: 'para-po-pin',
-  html: pinSvg,
-  iconSize: [36, 48],
-  iconAnchor: [18, 47],
-})
+/** The pin's element, for a MapLibre marker anchored at its bottom. */
+export function createPinElement(): HTMLElement {
+  const el = document.createElement('div')
+  el.className = 'para-po-pin'
+  el.innerHTML = pinSvg
+  el.title = copy.map.destinationMarker
+  el.setAttribute('role', 'img')
+  el.setAttribute('aria-label', copy.map.destinationMarker)
+  return el
+}
+
+/** The familiar blue "you are here" dot (styled in index.css). */
+export function createUserDotElement(): HTMLElement {
+  const el = document.createElement('div')
+  el.className = 'para-po-user-dot'
+  el.setAttribute('aria-hidden', 'true')
+  return el
+}

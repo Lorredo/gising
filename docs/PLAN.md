@@ -23,7 +23,7 @@ This is the living plan for Para Po, a web-based destination alarm (PWA) for jee
 | M9 Real-ride field test and portfolio README   | 🟡 In progress: field test pending  |
 | M10 Para Po for Android (Capacitor)            | ✅ Done: Samsung field test pending |
 | M11 Android-first, minimalist redesign         | ✅ Done: Samsung field test pending |
-| M12 Protomaps map (MapLibre, self-hosted file) | 🟡 In progress: P1 map data done    |
+| M12 Protomaps map (MapLibre, self-hosted file) | 🟡 In progress: P1, P2 done         |
 
 ## Goals and constraints
 
@@ -45,8 +45,8 @@ This is the living plan for Para Po, a web-based destination alarm (PWA) for jee
 | Choice                                    | Why                                                                                                                                      |
 | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | Vite 8 + React 19 + TypeScript 7 (strict) | Familiar to reviewers. Core logic stays in plain TypeScript modules with no React imports, so it's easy to test.                         |
-| Leaflet 1.9 + react-leaflet 5             | Free and light, with OSM attribution built in.                                                                                           |
-| OpenStreetMap tiles                       | Free. CARTO Voyager is set up as a no-key fallback in `src/config/map.ts`.                                                               |
+| MapLibre GL JS 5 (M12)                    | Draws Protomaps' vector map with WebGL. Replaced Leaflet 1.9 + react-leaflet.                                                            |
+| Protomaps basemap (M12)                   | OSM data as one PMTiles file we host ourselves (Mega Manila), read with range requests. Replaced OSM's raster tiles.                     |
 | Nominatim                                 | Free place search. Photon is the fallback if we ever need search-as-you-type.                                                            |
 | Tailwind CSS v4                           | Mobile-first styling; light/dark design tokens (M11).                                                                                    |
 | oxlint + Prettier                         | oxlint is what the current Vite template ships and is much faster than ESLint, so we kept it.                                            |
@@ -279,7 +279,14 @@ The street map moves off OpenStreetMap's volunteer tile server onto a self-hoste
   - the website build downloads it into `dist/tiles/` (`scripts/fetch-tiles.mjs`, cached); `vercel.json` adds CORS for the app;
   - map fonts (Noto Sans, Latin) and icons for the `grayscale` and `black` styles are in `public/map/`;
   - how to refresh the map: `scripts/tiles/README.md`.
-- [ ] **P2 MapLibre:** replace Leaflet; circles from `src/lib/geo`; a "street map covers Mega Manila only" line outside the area; e2e on the new map; emulator check.
+- [x] **P2 MapLibre:**
+  - Leaflet replaced by MapLibre GL JS 5 (`src/components/map/MapView.tsx`) with the same props, so the app around it didn't change;
+  - the style (`mapStyle.ts`, unit-tested) is Protomaps `grayscale` in light mode and `black` in dark mode, switching live, with the amber alert circle and GPS halo as GeoJSON layers on top;
+  - circles in metres and framing boxes come from `src/lib/geo/circle.ts` (100% covered);
+  - the stop card says when a stop is outside the street map ("The alarm still works here");
+  - e2e tests read the canvas-drawn circle through `data-radius-px`, and headless Chromium uses SwiftShader for WebGL;
+  - MapLibre is its own cached chunk (287 KB gzipped; the app code is 98 KB);
+  - checked on the emulator in light and dark mode: the map streams from the website, a locked demo ride rang, and airplane mode shows a blank map without breaking anything.
 - [ ] **P3 release:** README, screenshots, v1.2.0 APK.
 
 ## Stretch features (after the MVP)
@@ -369,6 +376,10 @@ Choices made during the build, and why.
 | M12  | Store the map file on a GitHub prerelease, not in git                                     | A 38 MB binary in git would bloat every clone, again at every refresh. The build pins it by SHA-256. `--latest=false` keeps `releases/latest` pointing at the APK.                                                                                                                  |
 | M12  | Our own extract script instead of the `pmtiles` CLI                                       | Running the downloaded Go binary wasn't allowed here. A ~300-line Node script on the `pmtiles` library does the same cut and verifies its output against the source, and anyone can rerun it with `npm run tiles:extract`.                                                          |
 | M12  | Don't put the map file in the APK; the app streams it from the website                    | Capacitor's Android local server answers range requests with the rest of the file instead of the requested bytes ([capacitor#8371](https://github.com/ionic-team/capacitor/issues/8371), open). An offline map is a later option.                                                   |
+| M12  | MapLibre 5, not 6                                                                         | v6 needs WebGL2; v5 still falls back to WebGL1 on old or low-end Android GPUs. Both are maintained.                                                                                                                                                                                 |
+| M12  | Zoom numbers one lower than with Leaflet                                                  | MapLibre's 512 px tiles show the same scale at one zoom level lower, so 12/5/17 became 11/4/16.                                                                                                                                                                                     |
+| M12  | Show the map credit even without map data                                                 | MapLibre only shows a source's credit once it loads, so offline there would be none. OpenStreetMap's licence wants it whenever the map is on screen.                                                                                                                                |
+| M12  | Re-frame a just-picked stop when the map changes size                                     | Found on the emulator: the map framed the stop while the keyboard was still open, then grew when it closed, leaving the stop under the search bar.                                                                                                                                  |
 
 ## Risks and mitigations
 

@@ -2,9 +2,7 @@ import { expect, type Page, test } from '@playwright/test'
 
 /** Real audio and the real demo ride; only the network is stubbed. */
 async function prepare(page: Page) {
-  await page.route('https://tile.openstreetmap.org/**', (route) =>
-    route.abort(),
-  )
+  await page.route('**/tiles/*.pmtiles', (route) => route.abort())
 }
 
 /** Sets Ayala as the stop, starts the trip, and jumps to ~1 km before it. */
@@ -22,7 +20,7 @@ test('demo ride: the alarm rings by itself at Ayala', async ({ page }) => {
   await rideToAyala(page)
 
   // Follow mode: the map moves with the ride, so the dot stays on screen.
-  const map = page.locator('.leaflet-container')
+  const map = page.locator('[data-testid=map]')
   const dot = page.locator('.para-po-user-dot')
   await expect
     .poll(async () => {

@@ -29,6 +29,23 @@ export default defineConfig(({ mode }) => ({
       manifest: false,
     }),
   ],
+  build: {
+    // The map library is most of the download and changes rarely: its own
+    // chunk stays cached across app updates.
+    chunkSizeWarningLimit: 1100,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'map',
+              test: /node_modules[\\/](maplibre-gl|pmtiles|@protomaps)[\\/]/,
+            },
+          ],
+        },
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],

@@ -6,9 +6,7 @@ import { expect, type Page, test } from '@playwright/test'
  * and by testing the APK on an emulator.)
  */
 async function mockNetwork(page: Page) {
-  await page.route('https://tile.openstreetmap.org/**', (route) =>
-    route.abort(),
-  )
+  await page.route('**/tiles/*.pmtiles', (route) => route.abort())
 }
 
 /** The distance readout as meters, e.g. "850 m" → 850, "1.2 km" → 1200. */
@@ -26,7 +24,8 @@ test('the locate button shows where the demo rider is', async ({ page }) => {
   await page.getByRole('button', { name: 'Show my location' }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.locator('.para-po-user-dot')).toBeVisible()
-  await expect(page.locator('.para-po-user-accuracy')).toHaveCount(1)
+  // The accuracy halo is drawn on the canvas; the map flags it.
+  await expect(page.getByTestId('map')).toHaveAttribute('data-accuracy', '1')
   await expect(
     page.getByRole('button', { name: 'Center on my location' }),
   ).toBeVisible()

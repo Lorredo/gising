@@ -1,4 +1,5 @@
 import { X } from 'lucide-react'
+import { inMapCoverage } from '../../config/map'
 import { copy } from '../../content/copy'
 import type { Destination } from '../../features/trip/types'
 import { formatDistance, formatLatLng } from '../../lib/geo/format'
@@ -62,6 +63,9 @@ export function StopCard({
               {destination.kind && <>{destination.kind} · </>}
               <span className="tabular-nums">{formatLatLng(destination)}</span>
             </p>
+          )}
+          {!inMapCoverage(destination) && (
+            <p className="mt-1 text-sm text-muted">{copy.setup.outsideMap}</p>
           )}
         </div>
         <IconButton

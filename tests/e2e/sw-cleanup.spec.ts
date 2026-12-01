@@ -7,9 +7,7 @@ import { expect, test } from '@playwright/test'
  * current site. Runs against `vite preview` (a production build).
  */
 test('an old PWA install cleans itself up', async ({ page }) => {
-  await page.route('https://tile.openstreetmap.org/**', (route) =>
-    route.abort(),
-  )
+  await page.route('**/tiles/*.pmtiles', (route) => route.abort())
   await page.goto('/')
 
   // Pretend to be an old install: a precache, and the worker registered.

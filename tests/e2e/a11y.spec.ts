@@ -9,8 +9,8 @@ import { expect, type Page, test } from '@playwright/test'
 async function audit(page: Page) {
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    // Map tiles are third-party images drawn by Leaflet.
-    .exclude('.leaflet-tile-container')
+    // The map is a WebGL canvas drawn by MapLibre (labelled; nothing to audit inside).
+    .exclude('.maplibregl-canvas')
     .analyze()
   return results.violations.map((v) => ({
     id: v.id,
@@ -20,9 +20,7 @@ async function audit(page: Page) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.route('https://tile.openstreetmap.org/**', (route) =>
-    route.abort(),
-  )
+  await page.route('**/tiles/*.pmtiles', (route) => route.abort())
 })
 
 for (const colorScheme of ['light', 'dark'] as const) {
@@ -66,7 +64,7 @@ test.describe('short screens (iPhone SE size)', () => {
     await page.goto('/')
     await page.getByRole('button', { name: 'Set stop: Ayala' }).click()
 
-    const map = await page.locator('.leaflet-container').boundingBox()
+    const map = await page.locator('[data-testid=map]').boundingBox()
     expect(map!.height).toBeGreaterThan(667 * 0.3)
 
     // Start trip is on screen without scrolling the page.

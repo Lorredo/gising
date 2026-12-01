@@ -21,9 +21,7 @@ const RESULTS = [
 
 /** Never hit the real Nominatim or tile servers from tests. */
 async function mockNetwork(page: Page, nominatimRequests: string[]) {
-  await page.route('https://tile.openstreetmap.org/**', (route) =>
-    route.abort(),
-  )
+  await page.route('**/tiles/*.pmtiles', (route) => route.abort())
   await page.route('https://nominatim.openstreetmap.org/**', (route) => {
     nominatimRequests.push(route.request().url())
     return route.fulfill({ json: RESULTS })
@@ -55,16 +53,18 @@ test('search, pick a result, and the map flies to the stop', async ({
   // At the city-wide default zoom a 300 m circle is only ~16 px wide.
   // After flying in to frame the stop it should take up a good part of the
   // map (what's left of it under the search bar and demo controls).
-  const circle = page.locator('path.para-po-radius')
+  const mapEl = page.locator('[data-testid=map]')
   await expect
-    .poll(async () => (await circle.boundingBox())?.width ?? 0)
+    .poll(
+      async () => 2 * Number((await mapEl.getAttribute('data-radius-px')) ?? 0),
+    )
     .toBeGreaterThan(50)
 
   // Once the flight settles, the pin is centred in the *visible* part of the
   // map: 16 px in from the left edge, and clear of the 56 px button column
   // on the right.
   const pin = page.locator('.para-po-pin')
-  const map = page.locator('.leaflet-container')
+  const map = page.locator('[data-testid=map]')
   await expect
     .poll(async () => {
       const [mapBox, pinBox] = await Promise.all([

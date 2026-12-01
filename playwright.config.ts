@@ -12,6 +12,9 @@ export default defineConfig({
   reporter: 'list',
   use: {
     trace: 'on-first-retry',
+    // MapLibre draws with WebGL; headless Chromium needs its software
+    // renderer (SwiftShader) allowed explicitly.
+    launchOptions: { args: ['--enable-unsafe-swiftshader'] },
   },
   projects: [
     {

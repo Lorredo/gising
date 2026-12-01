@@ -8,6 +8,7 @@ export const copy = {
   map: {
     label: 'Map. Tap to set your stop.',
     destinationMarker: 'Your stop',
+    unavailable: 'The map can’t be shown on this phone. Search still works.',
   },
   search: {
     label: 'Search for your stop',
@@ -30,6 +31,8 @@ export const copy = {
     sectionLabel: 'Trip setup',
     emptyTitle: 'Where are you getting off?',
     emptyHint: 'Search above, or tap the map to drop a pin.',
+    outsideMap:
+      'The street map only covers Mega Manila. The alarm still works here.',
     droppedPin: 'Dropped pin',
     destinationHint: 'Tap the map or drag the pin to move it.',
     clear: 'Clear stop',
@@ -142,7 +145,7 @@ export const copy = {
     version: (version: string) => `Para Po ${version}`,
     source: 'Source code on GitHub',
     credits:
-      'Map data © OpenStreetMap contributors. Search by Nominatim. Made in the Philippines.',
+      'Map © Protomaps · data © OpenStreetMap contributors. Search by Nominatim. Made in the Philippines.',
   },
   diagnostics: {
     copy: 'Copy diagnostics',

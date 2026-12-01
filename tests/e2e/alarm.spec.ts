@@ -37,9 +37,7 @@ async function instrument(page: Page) {
       },
     })
   })
-  await page.route('https://tile.openstreetmap.org/**', (route) =>
-    route.abort(),
-  )
+  await page.route('**/tiles/*.pmtiles', (route) => route.abort())
 }
 
 const audioState = (page: Page) =>
