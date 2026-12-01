@@ -46,7 +46,7 @@ export type LocationListener = {
 
 /** Anything that can stream positions: real GPS or a simulated ride. */
 export type LocationProvider = {
-  readonly kind: 'browser' | 'simulated'
+  readonly kind: 'browser' | 'native' | 'simulated'
   /** Starts streaming. Returns a function that stops it. */
   start(listener: LocationListener): () => void
 }

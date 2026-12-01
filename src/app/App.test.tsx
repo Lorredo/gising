@@ -780,4 +780,43 @@ describe('App', () => {
       ).toHaveValue('bell')
     })
   })
+
+  describe('in the Android app', () => {
+    it('lets the screen turn off, asks for notifications, and says you can lock the phone', () => {
+      const gps = createFakeProvider()
+      const webWakeLock = createFakeWakeLock()
+      const nativeApi = {
+        requestNotifications: vi.fn(async () => ({ granted: true })),
+        status: vi.fn(),
+        openAppSettings: vi.fn(async () => {}),
+      }
+      render(
+        <App
+          locationSource={{ provider: gps.provider }}
+          audio={createFakeAudio().audio}
+          vibration={createFakeVibration()}
+          wakeLock={webWakeLock}
+          settingsStore={createMemoryStore()}
+          capabilities={{ backgroundTracking: true, alarmWhenLocked: true }}
+          nativeApi={nativeApi}
+        />,
+      )
+      fireEvent.click(screen.getByRole('button', { name: 'tap map' }))
+      fireEvent.click(screen.getByRole('button', { name: copy.trip.start }))
+
+      const intro = screen.getByRole('dialog', { name: copy.tripIntro.title })
+      expect(intro).toHaveTextContent(copy.tripIntro.keepOpenNative)
+      expect(intro).toHaveTextContent(copy.tripIntro.locationNative)
+      fireEvent.click(
+        within(intro).getByRole('button', { name: copy.tripIntro.start }),
+      )
+
+      expect(nativeApi.requestNotifications).toHaveBeenCalled()
+      expect(gps.provider.start).toHaveBeenCalled()
+      // No wake lock: the foreground service keeps Para Po running.
+      expect(webWakeLock.request).not.toHaveBeenCalled()
+      expect(screen.getByText(copy.trip.backgroundOn)).toBeInTheDocument()
+      expect(screen.queryByText(copy.trip.screenOn)).toBeNull()
+    })
+  })
 })

@@ -86,6 +86,8 @@ export const copy = {
     settingsSummary: (radius: string, sound: string) =>
       `Alarm settings · ${radius} · ${sound}`,
     screenOn: 'Screen will stay on. Keep Para Po open until your stop.',
+    backgroundOn:
+      "Para Po keeps watching with the screen off. You can lock your phone; just don't swipe Para Po away until your stop.",
     wakeLockUnavailable:
       "This browser can't keep your screen on. Keep Para Po open and turn off auto-lock, or the alarm may not ring.",
     startedNear: (name: string) =>
@@ -108,9 +110,13 @@ export const copy = {
     title: 'Before your first trip',
     keepOpen:
       'Keep Para Po open and on screen until your stop. Phones pause web apps when the screen locks or you switch apps.',
+    keepOpenNative:
+      "You can lock your phone and use other apps: Para Po keeps watching in the background. Just don't swipe it away from your recent apps until your stop.",
     volume: "Turn your volume up. Para Po can't change it for you.",
     location:
       'Para Po will ask for your location next. It stays on your phone and is never uploaded.',
+    locationNative:
+      'Para Po will ask for your location and to show notifications next. Your location stays on your phone.',
     start: 'Got it, start trip',
     cancel: 'Not now',
   },

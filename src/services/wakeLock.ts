@@ -101,3 +101,11 @@ export function createScreenWakeLock({
 }
 
 export const screenWakeLock: ScreenWakeLock = createScreenWakeLock()
+
+/** For the Android app, where the screen is allowed to turn off. */
+export const NO_WAKE_LOCK: ScreenWakeLock = {
+  getStatus: () => 'off',
+  subscribe: () => () => {},
+  request: async () => true,
+  release: () => {},
+}

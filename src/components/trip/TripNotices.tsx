@@ -4,6 +4,8 @@ import type { WakeLockStatus } from '../../services/wakeLock'
 
 type TripNoticesProps = {
   wakeLock: WakeLockStatus
+  /** Android app: no need to keep the screen on. */
+  backgroundTracking?: boolean
   startedNear: boolean
   stopName: string | undefined
   gpsStale: boolean
@@ -14,6 +16,7 @@ type TripNoticesProps = {
 /** What a rider needs to know while a trip is running, one line each. */
 export function TripNotices({
   wakeLock,
+  backgroundTracking = false,
   startedNear,
   stopName,
   gpsStale,
@@ -25,7 +28,14 @@ export function TripNotices({
 
   return (
     <>
-      {cantKeepAwake ? (
+      {backgroundTracking ? (
+        <p
+          role="status"
+          className="rounded-xl bg-route-teal/10 p-3 text-sm text-ink"
+        >
+          {copy.trip.backgroundOn}
+        </p>
+      ) : cantKeepAwake ? (
         <Warning>{copy.trip.wakeLockUnavailable}</Warning>
       ) : (
         <p

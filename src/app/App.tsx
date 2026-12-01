@@ -61,6 +61,12 @@ import {
   selectLocationSource,
 } from '../services/location/selectSource'
 import { downloadJson } from '../services/downloadFile'
+import { type ParaPoPlugin, ParaPo } from '../services/native/paraPo'
+import {
+  type Capabilities,
+  capabilities as platformCapabilities,
+  isNative,
+} from '../services/platform'
 import type { KeyValueStore } from '../services/storage'
 import {
   vibration as defaultVibration,
@@ -68,6 +74,7 @@ import {
 } from '../services/vibration'
 import {
   type ScreenWakeLock,
+  NO_WAKE_LOCK,
   screenWakeLock as defaultWakeLock,
 } from '../services/wakeLock'
 
@@ -104,16 +111,25 @@ type AppProps = {
   wakeLock?: ScreenWakeLock
   settingsStore?: KeyValueStore
   installPrompt?: InstallPromptStore
+  /** What the platform allows; the Android app tracks with the screen off. */
+  capabilities?: Capabilities
+  /** Para Po's Android plugin; absent on the web. */
+  nativeApi?: ParaPoPlugin | undefined
 }
 
 export default function App({
   locationSource,
   audio = defaultAlarmAudio,
   vibration = defaultVibration,
-  wakeLock = defaultWakeLock,
+  wakeLock: webWakeLock = defaultWakeLock,
   settingsStore,
   installPrompt = defaultInstallPrompt,
+  capabilities = platformCapabilities,
+  nativeApi = isNative ? ParaPo : undefined,
 }: AppProps) {
+  // In the Android app the screen may turn off: the foreground service keeps
+  // Para Po running, so there's no wake lock to hold.
+  const wakeLock = capabilities.backgroundTracking ? NO_WAKE_LOCK : webWakeLock
   const [source] = useState<LocationSource>(
     () => locationSource ?? selectLocationSource(window.location.search),
   )
@@ -189,17 +205,24 @@ export default function App({
 
   /** Starts the trip (and the ride log, if the rider opted in). */
   const beginTrip = useCallback(() => {
+    // Android 13+: the trip and alarm notifications need permission.
+    void nativeApi?.requestNotifications().catch(() => {})
     trip.start()
     if (destination) recorder.begin(destination, radiusM)
-  }, [trip, recorder, destination, radiusM])
+  }, [nativeApi, trip, recorder, destination, radiusM])
   useEffect(() => {
     tripActiveRef.current = trip.isActive
   }, [trip.isActive])
   const tripActive = trip.phase === 'active'
 
   /** Explain before the browser asks for location, unless it already decided. */
+  // (The Android app asks through the system dialog; the first-trip intro
+  // already explains it.)
   const needsExplainer =
-    !isSim && permission !== 'granted' && permission !== 'denied'
+    !isSim &&
+    !capabilities.backgroundTracking &&
+    permission !== 'granted' &&
+    permission !== 'denied'
 
   const handleLocate = useCallback(() => {
     setFollowing(true)
@@ -275,7 +298,9 @@ export default function App({
   }, [trip])
 
   const distanceM = destination && fix ? haversineM(fix, destination) : null
-  const backgroundReturn = useBackgroundReturn(tripActive)
+  const backgroundReturn = useBackgroundReturn(
+    tripActive && !capabilities.backgroundTracking,
+  )
   const announcement = useDistanceAnnouncer(distanceM, radiusM, tripActive)
   const follow: FollowTarget | null =
     trip.phase === 'active' && following && fix && destination
@@ -394,6 +419,7 @@ export default function App({
               {trip.phase === 'active' && (
                 <TripNotices
                   wakeLock={wakeStatus}
+                  backgroundTracking={capabilities.backgroundTracking}
                   startedNear={trip.startedNear}
                   stopName={destination?.name}
                   gpsStale={trip.gpsStale}
@@ -473,7 +499,11 @@ export default function App({
 
       {introOpen && (
         <TripIntroSheet
-          mentionLocation={needsExplainer && location.status === 'off'}
+          mentionLocation={
+            capabilities.backgroundTracking ||
+            (needsExplainer && location.status === 'off')
+          }
+          backgroundTracking={capabilities.backgroundTracking}
           onStart={() => {
             setIntroOpen(false)
             settings.markIntroSeen()

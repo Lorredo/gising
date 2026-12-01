@@ -4,6 +4,8 @@ import { copy } from '../../content/copy'
 type TripIntroSheetProps = {
   /** Mention that the browser will ask for location next. */
   mentionLocation: boolean
+  /** Android app: tracking continues with the screen off. */
+  backgroundTracking?: boolean
   /** Starts the trip. This tap is what lets the alarm make sound later. */
   onStart: () => void
   onCancel: () => void
@@ -15,6 +17,7 @@ type TripIntroSheetProps = {
  */
 export function TripIntroSheet({
   mentionLocation,
+  backgroundTracking = false,
   onStart,
   onCancel,
 }: TripIntroSheetProps) {
@@ -47,10 +50,18 @@ export function TripIntroSheet({
           {copy.tripIntro.title}
         </h2>
         <ul className="space-y-3 text-sm text-ink/90">
-          <Point icon="📱">{copy.tripIntro.keepOpen}</Point>
+          <Point icon="📱">
+            {backgroundTracking
+              ? copy.tripIntro.keepOpenNative
+              : copy.tripIntro.keepOpen}
+          </Point>
           <Point icon="🔊">{copy.tripIntro.volume}</Point>
           {mentionLocation && (
-            <Point icon="📍">{copy.tripIntro.location}</Point>
+            <Point icon="📍">
+              {backgroundTracking
+                ? copy.tripIntro.locationNative
+                : copy.tripIntro.location}
+            </Point>
           )}
         </ul>
         <div className="flex flex-col gap-2 sm:flex-row-reverse">
