@@ -1,24 +1,15 @@
 import { Capacitor } from '@capacitor/core'
 
 /**
- * Where Para Po is running, and what that platform allows. The website and
- * the Android app are the same code; only these capabilities differ.
+ * Para Po is an Android app. The same code also runs in a browser as a
+ * preview for people who haven't installed it: there it only plays the demo
+ * ride (no real GPS, no background tracking, no install).
  */
-export type Capabilities = {
-  /** Keeps tracking with the screen off (Android foreground service). */
-  backgroundTracking: boolean
-  /** Can ring and wake the screen while the phone is locked. */
-  alarmWhenLocked: boolean
-}
+export type AppMode = 'app' | 'preview'
 
 export const isNative = Capacitor.isNativePlatform()
 
-export const capabilities: Capabilities = {
-  backgroundTracking: isNative,
-  alarmWhenLocked: isNative,
-}
+export const appMode: AppMode = isNative ? 'app' : 'preview'
 
-export const WEB_CAPABILITIES: Capabilities = {
-  backgroundTracking: false,
-  alarmWhenLocked: false,
-}
+/** Where the preview sends people to get the real app. */
+export const APK_URL = 'https://github.com/Lorredo/para-po/releases/latest'

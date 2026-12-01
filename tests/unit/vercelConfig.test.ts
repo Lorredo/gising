@@ -24,9 +24,8 @@ describe('vercel.json', () => {
   })
 
   it.each([
+    // Never cached, so old PWA installs pick up the self-destroying worker.
     ['/sw.js', true],
-    ['/manifest.webmanifest', true],
-    ['/workbox-2fbc6a65.js', true],
     ['/assets/index-abc123.js', true],
     ['/index.html', false],
   ])('%s gets a cache header rule: %s', (path, expected) => {

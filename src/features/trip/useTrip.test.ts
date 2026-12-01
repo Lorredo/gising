@@ -2,21 +2,11 @@ import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { offsetM } from '../../lib/geo/distance'
 import type { LocationFix } from '../../services/location/types'
-import type { ScreenWakeLock } from '../../services/wakeLock'
 import { createFakeAudio } from '../../test/fakeAlarm'
 import type { Destination } from './types'
 import { GPS_WATCHDOG_MS, useTrip } from './useTrip'
 
 const AYALA: Destination = { lat: 14.5492, lng: 121.0279, name: 'Ayala' }
-
-function fakeWakeLock() {
-  return {
-    getStatus: () => 'off' as const,
-    subscribe: () => () => {},
-    request: vi.fn(async () => true),
-    release: vi.fn(),
-  } satisfies ScreenWakeLock
-}
 
 let clock = 0
 /** A fresh reading `northM` meters north of Ayala. */
@@ -36,7 +26,6 @@ type Props = { fix: LocationFix | null; destination: Destination | null }
 
 function setup(initial: Partial<Props> = {}) {
   const { audio } = createFakeAudio()
-  const wakeLock = fakeWakeLock()
   const startLocation = vi.fn()
   const stopLocation = vi.fn()
   const onAlarm = vi.fn()
@@ -49,7 +38,6 @@ function setup(initial: Partial<Props> = {}) {
         startLocation,
         stopLocation,
         audio,
-        wakeLock,
         onAlarm,
       }),
     { initialProps: { fix: null, destination: AYALA, ...initial } },
@@ -58,7 +46,6 @@ function setup(initial: Partial<Props> = {}) {
     hook.rerender({ fix: reading(northM), destination: AYALA })
   return {
     audio,
-    wakeLock,
     startLocation,
     stopLocation,
     onAlarm,
@@ -77,13 +64,12 @@ afterEach(() => {
 })
 
 describe('useTrip', () => {
-  it('starts sound, screen wake lock and GPS in one tap', () => {
-    const { result, audio, wakeLock, startLocation } = setup()
+  it('unlocks sound and starts GPS in one tap', () => {
+    const { result, audio, startLocation } = setup()
     expect(result.current.phase).toBe('planning')
     act(() => result.current.start())
     expect(result.current.phase).toBe('active')
     expect(audio.unlock).toHaveBeenCalled()
-    expect(wakeLock.request).toHaveBeenCalled()
     expect(startLocation).toHaveBeenCalled()
   })
 
@@ -149,23 +135,21 @@ describe('useTrip', () => {
     expect(result.current.result).toBeNull()
   })
 
-  it('"I\'m getting off" finishes the trip and lets the screen sleep', () => {
-    const { result, wakeLock, stopLocation } = setup()
+  it('"I\'m getting off" finishes the trip and stops GPS', () => {
+    const { result, stopLocation } = setup()
     act(() => result.current.start())
     act(() => result.current.finish())
     expect(result.current.phase).toBe('ended')
-    expect(wakeLock.release).toHaveBeenCalled()
     expect(stopLocation).toHaveBeenCalled()
     act(() => result.current.dismiss())
     expect(result.current.phase).toBe('planning')
   })
 
   it('"End trip" goes straight back to planning', () => {
-    const { result, wakeLock, stopLocation } = setup()
+    const { result, stopLocation } = setup()
     act(() => result.current.start())
     act(() => result.current.end())
     expect(result.current.phase).toBe('planning')
-    expect(wakeLock.release).toHaveBeenCalled()
     expect(stopLocation).toHaveBeenCalled()
   })
 
@@ -188,12 +172,5 @@ describe('useTrip', () => {
     expect(result.current.gpsStale).toBe(true)
     feed(890)
     expect(result.current.gpsStale).toBe(false)
-  })
-
-  it('releases the wake lock if the app goes away mid-trip', () => {
-    const { result, wakeLock, unmount } = setup()
-    act(() => result.current.start())
-    unmount()
-    expect(wakeLock.release).toHaveBeenCalled()
   })
 })

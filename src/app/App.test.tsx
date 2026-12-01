@@ -10,19 +10,8 @@ import { SETTINGS_KEY } from '../services/settings'
 import { createMemoryStore } from '../services/storage'
 import { createFakeAudio, createFakeVibration } from '../test/fakeAlarm'
 import { createFakeProvider } from '../test/fakeLocationProvider'
-import { createFakeWakeLock } from '../test/fakeWakeLock'
+import { createFakeNativeApi } from '../test/fakeNativeApi'
 import App from './App'
-
-// The service worker only exists in a production build.
-vi.mock('../features/pwa/useAppUpdate', () => ({
-  useAppUpdate: () => ({
-    needRefresh: false,
-    offlineReady: false,
-    update: () => {},
-    dismissUpdate: () => {},
-    dismissOfflineReady: () => {},
-  }),
-}))
 
 // Leaflet needs real layout, so the map itself is covered by Playwright.
 // Here a stub map lets us drive taps and inspect what App passes in.
@@ -64,16 +53,13 @@ vi.mock('../components/map/MapView', () => ({
 }))
 
 /**
- * Taps Start trip, then the confirming button of whichever sheet appears
- * (first-trip intro, or the location explainer). That second tap is the one
- * that starts the trip.
+ * Taps Start trip, then "Got it" on the first-trip intro if it appears.
+ * That second tap is the one that starts the trip.
  */
 function tapStartTrip() {
   fireEvent.click(screen.getByRole('button', { name: copy.trip.start }))
-  for (const name of [copy.tripIntro.start, copy.location.explainer.allow]) {
-    const button = screen.queryByRole('button', { name })
-    if (button) fireEvent.click(button)
-  }
+  const intro = screen.queryByRole('button', { name: copy.tripIntro.start })
+  if (intro) fireEvent.click(intro)
 }
 
 const AYALA = { lat: 14.5492, lng: 121.0279 }
@@ -88,7 +74,8 @@ function renderApp() {
       locationSource={{ provider: fake.provider }}
       audio={createFakeAudio().audio}
       vibration={createFakeVibration()}
-      wakeLock={createFakeWakeLock()}
+      mode="app"
+      nativeApi={createFakeNativeApi()}
       settingsStore={createMemoryStore()}
     />,
   )
@@ -184,20 +171,10 @@ describe('App', () => {
   })
 
   describe('location', () => {
-    it('explains before asking, then tracks and centres on the first fix', () => {
+    it('tracks on the locate tap and centres on the first fix', () => {
       const fake = renderApp()
       fireEvent.click(screen.getByRole('button', { name: 'locate' }))
-
-      const dialog = screen.getByRole('dialog', {
-        name: copy.location.explainer.title,
-      })
-      expect(fake.provider.start).not.toHaveBeenCalled()
-
-      fireEvent.click(
-        within(dialog).getByRole('button', {
-          name: copy.location.explainer.allow,
-        }),
-      )
+      // Android shows its own permission dialog; there's no sheet before it.
       expect(screen.queryByRole('dialog')).toBeNull()
       expect(fake.provider.start).toHaveBeenCalledTimes(1)
       expect(screen.getByText(copy.location.locating)).toBeInTheDocument()
@@ -209,22 +186,9 @@ describe('App', () => {
       expect(screen.queryByText(copy.location.locating)).toBeNull()
     })
 
-    it('"Not now" closes the explainer without asking', () => {
-      const fake = renderApp()
-      fireEvent.click(screen.getByRole('button', { name: 'locate' }))
-      fireEvent.click(
-        screen.getByRole('button', { name: copy.location.explainer.notNow }),
-      )
-      expect(screen.queryByRole('dialog')).toBeNull()
-      expect(fake.provider.start).not.toHaveBeenCalled()
-    })
-
     it('shows the live distance to the stop with GPS accuracy', () => {
       const fake = renderApp()
       fireEvent.click(screen.getByRole('button', { name: 'locate' }))
-      fireEvent.click(
-        screen.getByRole('button', { name: copy.location.explainer.allow }),
-      )
       fake.emit(BUENDIA, { accuracyM: 14 })
 
       // No stop yet: nothing to measure.
@@ -241,9 +205,6 @@ describe('App', () => {
     it('re-centres on the user when tapped while tracking', () => {
       const fake = renderApp()
       fireEvent.click(screen.getByRole('button', { name: 'locate' }))
-      fireEvent.click(
-        screen.getByRole('button', { name: copy.location.explainer.allow }),
-      )
       fake.emit(BUENDIA)
       fireEvent.click(screen.getByRole('button', { name: 'tap map' }))
       expect(map()).toHaveAttribute('data-focus', '14.5543,121.0345')
@@ -257,9 +218,6 @@ describe('App', () => {
     it('explains how to unblock location, and OK resets', () => {
       const fake = renderApp()
       fireEvent.click(screen.getByRole('button', { name: 'locate' }))
-      fireEvent.click(
-        screen.getByRole('button', { name: copy.location.explainer.allow }),
-      )
       fake.fail('permission-denied')
 
       const alert = screen.getByRole('alert')
@@ -278,9 +236,6 @@ describe('App', () => {
     it('warns about a weak signal without stopping', () => {
       const fake = renderApp()
       fireEvent.click(screen.getByRole('button', { name: 'locate' }))
-      fireEvent.click(
-        screen.getByRole('button', { name: copy.location.explainer.allow }),
-      )
       fake.emit(AYALA)
       fake.fail('timeout')
       expect(screen.getByText(copy.location.weakSignal)).toBeInTheDocument()
@@ -290,9 +245,6 @@ describe('App', () => {
     it('says when the signal drops, and recovers without any tap', () => {
       const fake = renderApp()
       fireEvent.click(screen.getByRole('button', { name: 'locate' }))
-      fireEvent.click(
-        screen.getByRole('button', { name: copy.location.explainer.allow }),
-      )
       fake.emit(AYALA)
       fake.fail('unavailable')
       expect(screen.getByText(copy.location.signalLost)).toBeInTheDocument()
@@ -306,7 +258,7 @@ describe('App', () => {
   })
 
   describe('demo ride (?sim)', () => {
-    it('skips the explainer and offers ride controls', () => {
+    it('offers ride controls and a suggested stop', () => {
       vi.useFakeTimers()
       try {
         render(
@@ -314,7 +266,8 @@ describe('App', () => {
             locationSource={selectLocationSource('?sim')}
             audio={createFakeAudio().audio}
             vibration={createFakeVibration()}
-            wakeLock={createFakeWakeLock()}
+            mode="app"
+            nativeApi={createFakeNativeApi()}
             settingsStore={createMemoryStore()}
           />,
         )
@@ -345,7 +298,8 @@ describe('App', () => {
           locationSource={{ provider: createFakeProvider().provider }}
           audio={audio}
           vibration={vibration}
-          wakeLock={createFakeWakeLock()}
+          mode="app"
+          nativeApi={createFakeNativeApi()}
           settingsStore={createMemoryStore()}
         />,
       )
@@ -380,7 +334,8 @@ describe('App', () => {
           locationSource={{ provider: createFakeProvider().provider }}
           audio={audio}
           vibration={createFakeVibration()}
-          wakeLock={createFakeWakeLock()}
+          mode="app"
+          nativeApi={createFakeNativeApi()}
           settingsStore={createMemoryStore()}
         />,
       )
@@ -411,7 +366,8 @@ describe('App', () => {
             locationSource={selectLocationSource('?sim')}
             audio={createFakeAudio().audio}
             vibration={createFakeVibration()}
-            wakeLock={createFakeWakeLock()}
+            mode="app"
+            nativeApi={createFakeNativeApi()}
             settingsStore={createMemoryStore()}
           />,
         )
@@ -435,23 +391,22 @@ describe('App', () => {
   describe('trip', () => {
     /** Everything the trip touches, faked, with its own settings store. */
     function renderTrip({
-      wakeLockResult = 'active' as const,
       settingsStore = createMemoryStore(),
     }: {
-      wakeLockResult?: 'active' | 'unsupported'
       settingsStore?: ReturnType<typeof createMemoryStore>
     } = {}) {
       const gps = createFakeProvider()
       const { audio } = createFakeAudio()
       const vibration = createFakeVibration()
-      const wakeLock = createFakeWakeLock(wakeLockResult)
+      const nativeApi = createFakeNativeApi()
       const view = render(
         <App
           locationSource={{ provider: gps.provider }}
           audio={audio}
           vibration={vibration}
-          wakeLock={wakeLock}
           settingsStore={settingsStore}
+          mode="app"
+          nativeApi={nativeApi}
         />,
       )
       let t = Date.now()
@@ -467,7 +422,7 @@ describe('App', () => {
         gps,
         audio,
         vibration,
-        wakeLock,
+        nativeApi,
         settingsStore,
         ride,
         setStop,
@@ -484,25 +439,25 @@ describe('App', () => {
       expect(screen.getByText(copy.trip.needStop)).toBeInTheDocument()
     })
 
-    it('first trip: explains keeping the app open, then one tap starts everything', () => {
-      const { gps, audio, wakeLock, setStop } = renderTrip()
+    it('first trip: explains locking the phone, then one tap starts everything', () => {
+      const { gps, audio, nativeApi, setStop } = renderTrip()
       setStop()
       fireEvent.click(screen.getByRole('button', { name: copy.trip.start }))
 
       // The first trip explains itself; its button is the starting tap.
       const intro = screen.getByRole('dialog', { name: copy.tripIntro.title })
-      expect(intro).toHaveTextContent(copy.tripIntro.keepOpen)
-      expect(intro).toHaveTextContent(copy.tripIntro.location)
+      expect(intro).toHaveTextContent(copy.tripIntro.lockOk)
+      expect(intro).toHaveTextContent(copy.tripIntro.permissions)
       expect(gps.provider.start).not.toHaveBeenCalled()
       fireEvent.click(
         within(intro).getByRole('button', { name: copy.tripIntro.start }),
       )
-      // The intro covered location, so no second sheet.
       expect(screen.queryByRole('dialog')).toBeNull()
       expect(audio.unlock).toHaveBeenCalled()
-      expect(wakeLock.request).toHaveBeenCalled()
+      // Android 13+: the trip and alarm notifications need permission.
+      expect(nativeApi.requestNotifications).toHaveBeenCalled()
       expect(gps.provider.start).toHaveBeenCalled()
-      expect(screen.getByText(copy.trip.screenOn)).toBeInTheDocument()
+      expect(screen.getByText(copy.trip.backgroundOn)).toBeInTheDocument()
       expect(screen.getByRole('button', { name: copy.trip.end })).toBeVisible()
       expect(
         screen.getByRole('button', { name: copy.setup.clear }),
@@ -510,8 +465,7 @@ describe('App', () => {
     })
 
     it('rings by itself on arrival, and "I\'m getting off" ends the trip', () => {
-      const { gps, audio, vibration, wakeLock, ride, setStop, startTrip } =
-        renderTrip()
+      const { gps, audio, vibration, ride, setStop, startTrip } = renderTrip()
       setStop()
       startTrip()
       for (const n of [900, 800, 700, 600, 500, 400]) ride(n)
@@ -534,7 +488,6 @@ describe('App', () => {
       expect(screen.queryByRole('alertdialog')).toBeNull()
       expect(screen.getByText(copy.trip.ended.title)).toBeInTheDocument()
       expect(audio.stop).toHaveBeenCalled()
-      expect(wakeLock.release).toHaveBeenCalled()
       expect(gps.running).toBe(false)
 
       fireEvent.click(
@@ -586,27 +539,15 @@ describe('App', () => {
     })
 
     it('"End trip" stops everything without the "Safe travels" screen', () => {
-      const { gps, wakeLock, setStop, startTrip } = renderTrip()
+      const { gps, setStop, startTrip } = renderTrip()
       setStop()
       startTrip()
       fireEvent.click(screen.getByRole('button', { name: copy.trip.end }))
       expect(gps.running).toBe(false)
-      expect(wakeLock.release).toHaveBeenCalled()
       expect(screen.queryByText(copy.trip.ended.title)).toBeNull()
       expect(
         screen.getByRole('button', { name: copy.trip.start }),
       ).toBeEnabled()
-    })
-
-    it('warns when the screen cannot be kept on', async () => {
-      const { setStop, startTrip } = renderTrip({
-        wakeLockResult: 'unsupported',
-      })
-      setStop()
-      startTrip()
-      expect(
-        await screen.findByText(copy.trip.wakeLockUnavailable),
-      ).toBeInTheDocument()
     })
 
     it('tells you when the trip starts at the stop', () => {
@@ -784,53 +725,54 @@ describe('App', () => {
     })
   })
 
-  describe('in the Android app', () => {
-    it('lets the screen turn off, asks for notifications, and says you can lock the phone', () => {
-      const gps = createFakeProvider()
-      const webWakeLock = createFakeWakeLock()
-      const nativeApi = {
-        requestNotifications: vi.fn(async () => ({ granted: true })),
-        status: vi.fn(async () => ({
-          notificationsGranted: true,
-          batteryUnrestricted: true,
-          fullScreenIntentAllowed: true,
-          sdk: 35,
-          release: '15',
-          manufacturer: 'samsung',
-          model: 'SM-A556E',
-        })),
-        openAppSettings: vi.fn(async () => {}),
-        startAlarm: vi.fn(async () => {}),
-        stopAlarm: vi.fn(async () => {}),
-        openFullScreenIntentSettings: vi.fn(async () => {}),
-      }
+  describe('in the browser preview', () => {
+    function renderPreview() {
+      vi.useFakeTimers()
+      const { audio } = createFakeAudio()
       render(
         <App
-          locationSource={{ provider: gps.provider }}
-          audio={createFakeAudio().audio}
+          locationSource={selectLocationSource('', { mode: 'preview' })}
+          audio={audio}
           vibration={createFakeVibration()}
-          wakeLock={webWakeLock}
           settingsStore={createMemoryStore()}
-          capabilities={{ backgroundTracking: true, alarmWhenLocked: true }}
-          nativeApi={nativeApi}
+          mode="preview"
         />,
       )
-      fireEvent.click(screen.getByRole('button', { name: 'tap map' }))
-      fireEvent.click(screen.getByRole('button', { name: copy.trip.start }))
+      return { audio }
+    }
+    afterEach(() => {
+      vi.useRealTimers()
+    })
 
-      const intro = screen.getByRole('dialog', { name: copy.tripIntro.title })
-      expect(intro).toHaveTextContent(copy.tripIntro.keepOpenNative)
-      expect(intro).toHaveTextContent(copy.tripIntro.locationNative)
-      fireEvent.click(
-        within(intro).getByRole('button', { name: copy.tripIntro.start }),
+    it('says it is a preview and links to the Android app', () => {
+      renderPreview()
+      expect(screen.getByText(copy.preview.banner)).toBeInTheDocument()
+      expect(
+        screen.getByRole('link', { name: copy.preview.getApp }),
+      ).toHaveAttribute(
+        'href',
+        'https://github.com/Lorredo/para-po/releases/latest',
       )
+    })
 
-      expect(nativeApi.requestNotifications).toHaveBeenCalled()
-      expect(gps.provider.start).toHaveBeenCalled()
-      // No wake lock: the foreground service keeps Para Po running.
-      expect(webWakeLock.request).not.toHaveBeenCalled()
-      expect(screen.getByText(copy.trip.backgroundOn)).toBeInTheDocument()
-      expect(screen.queryByText(copy.trip.screenOn)).toBeNull()
+    it('always plays the demo ride, with no way out of it', () => {
+      renderPreview()
+      expect(
+        screen.getByRole('region', { name: copy.sim.label }),
+      ).toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: copy.demo.exit })).toBeNull()
+      expect(screen.queryByRole('link', { name: copy.demo.try })).toBeNull()
+    })
+
+    it('starts the trip straight away (no intro, no Android notices)', () => {
+      renderPreview()
+      fireEvent.click(
+        screen.getByRole('button', { name: copy.sim.useStop('Ayala') }),
+      )
+      fireEvent.click(screen.getByRole('button', { name: copy.trip.start }))
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(screen.getByRole('button', { name: copy.trip.end })).toBeVisible()
+      expect(screen.queryByText(copy.trip.backgroundOn)).toBeNull()
     })
   })
 })

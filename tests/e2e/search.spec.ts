@@ -53,11 +53,12 @@ test('search, pick a result, and the map flies to the stop', async ({
   await expect(panel.getByText('14.6198, 121.0537')).toBeVisible()
 
   // At the city-wide default zoom a 300 m circle is only ~16 px wide.
-  // After flying in to frame the stop it should take up a good part of the map.
+  // After flying in to frame the stop it should take up a good part of the
+  // map (what's left of it under the search bar and demo controls).
   const circle = page.locator('path[fill="#2A9D8F"]')
   await expect
     .poll(async () => (await circle.boundingBox())?.width ?? 0)
-    .toBeGreaterThan(80)
+    .toBeGreaterThan(50)
 
   // Once the flight settles, the pin is centred in the *visible* part of the
   // map: 16 px in from the left edge, and clear of the 56 px button column

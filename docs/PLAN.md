@@ -22,6 +22,7 @@ This is the living plan for Para Po, a web-based destination alarm (PWA) for jee
 | M8 Resilience and polish                       | ✅ Done                             |
 | M9 Real-ride field test and portfolio README   | 🟡 In progress: field test pending  |
 | M10 Para Po for Android (Capacitor)            | ✅ Done: Samsung field test pending |
+| M11 Android-first, minimalist redesign         | 🟡 In progress: R1 of R5 done       |
 
 ## Goals and constraints
 
@@ -235,13 +236,40 @@ The website can't run with the screen locked. The Android app wraps the same cod
   - "I'm getting off" stopped the sound, the notification and the service.
 - [ ] **Waiting on you:** install the APK on the Samsung phone; run a demo ride locked in a pocket, Test alarm on silent, and one real ride with the recorder on. If anything misbehaves, paste **Copy diagnostics**.
 
+### 🟡 M11: Android-first, minimalist redesign
+
+The Android app is the product now. The website stays only as a preview that plays the demo ride, and the whole UI gets a calmer, map-first design.
+
+- [x] **R1 drop the PWA:**
+  - the website is a demo-only preview with a "Get the app" link (`appMode` in `src/services/platform.ts`);
+  - removed install prompts, update prompts, browser GPS, the screen wake lock, the background-return notice and the location explainer;
+  - a self-destroying service worker cleans up old PWA installs (tested in Playwright against a production build);
+  - e2e tests drive the preview's demo ride.
+- [ ] **R2 design system:**
+  - monochrome + amber tokens, light and dark;
+  - `src/components/ui/` building blocks;
+  - grey map tiles;
+  - Android DayNight theme, edge-to-edge.
+- [ ] **R3 main screen:**
+  - full-screen map, search pill, one bottom card per trip state;
+  - radius chips;
+  - one status slot (`pickStatus`);
+  - amber alarm screen.
+- [ ] **R4 settings:**
+  - a Settings screen (sound, distance, phone setup, demo, testing tools, about);
+  - Android back button;
+  - restyled first-trip sheet.
+- [ ] **R5 release:**
+  - remove the PWA plugin;
+  - new screenshots, README;
+  - v1.1.0 APK on GitHub Releases.
+
 ## Stretch features (after the MVP)
 
 - Saved favourite destinations (IndexedDB)
 - Multiple alarms
 - Off-route warning
 - Battery and GPS-signal warnings
-- Dark mode (CARTO dark tiles)
 - Tagalog/English toggle (all text is already in `copy.ts`)
 
 ## Decisions log
@@ -305,6 +333,9 @@ Choices made during the build, and why.
 | M10  | Diagnostics panel instead of logcat                                               | The owner tests by installing APKs, so there's no access to Android logs; **Copy diagnostics** gives the same key facts (permissions, battery, GPS, trip state) without any location.                                                                                               |
 | M10  | Signing key outside the repo; CI builds debug only                                | A leaked key would let anyone publish "updates" to installed copies. Losing it means users must reinstall, so it must be backed up.                                                                                                                                                 |
 | M10  | Separate emulator (`ParaPo_Test`) for testing                                     | The existing Pixel 9a AVD stayed "unauthorized" for adb even after a cold boot (saved state inside the AVD). Creating a fresh one was non-destructive; wiping the existing one would have erased its data.                                                                          |
+| M11  | Android app only; the website becomes a demo-only preview                         | The app does what a browser can't (track and ring with the screen locked). Keeping the site as a preview lets portfolio visitors try Para Po without installing an APK.                                                                                                             |
+| M11  | Ship a self-destroying service worker instead of just deleting it                 | Phones that installed the old PWA would otherwise keep serving the cached old app indefinitely. The new worker at the same `/sw.js` address unregisters itself and deletes the caches; `sw.js` is served uncached so they pick it up.                                               |
+| M11  | Keep the Vibration API in the preview                                             | It's small, tested, and makes the preview's alarm feel real on Android phones' browsers. The app vibrates natively.                                                                                                                                                                 |
 
 ## Risks and mitigations
 

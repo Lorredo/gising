@@ -1,6 +1,5 @@
 import type { BackgroundGeolocationPlugin } from '@capacitor-community/background-geolocation'
-import { isNative } from '../platform'
-import { createBrowserProvider } from './browserProvider'
+import { type AppMode, appMode } from '../platform'
 import { createNativeProvider, withKeepAlive } from './nativeProvider'
 import { DEFAULT_SIM_ROUTE, SIM_ROUTES, type SimRoute } from './simRoutes'
 import {
@@ -16,35 +15,37 @@ export type LocationSource = {
 }
 
 type SourceOptions = {
-  /** Running inside the Android app. */
-  native?: boolean
+  mode?: AppMode
   /** Injected in tests. */
   plugin?: BackgroundGeolocationPlugin
 }
 
+/** The preview plays the demo ride at 10× so it rings in about a minute. */
+export const PREVIEW_SPEED = 10
+
 /**
- * Real GPS by default: the browser's on the web, a background foreground
- * service in the Android app. `?sim` (or `?sim=edsa`) replays a demo ride
- * instead; `&speed=10` sets the starting playback rate. In the Android app a
- * demo ride still runs the foreground service, so it keeps going with the
- * screen locked, exactly like a real trip.
+ * In the app: real GPS from a background (foreground-service) watcher. With
+ * `?sim` (or `?sim=edsa`) it replays a demo ride instead, and `&speed=10`
+ * sets the starting playback rate; the foreground service still runs, so a
+ * demo ride keeps going with the screen locked, like a real trip.
+ *
+ * In the browser preview there is no real GPS: it's always the demo ride.
  */
 export function selectLocationSource(
   search: string,
-  { native = isNative, plugin }: SourceOptions = {},
+  { mode = appMode, plugin }: SourceOptions = {},
 ): LocationSource {
   const params = new URLSearchParams(search)
-  if (!params.has('sim')) {
-    return {
-      provider: native ? createNativeProvider(plugin) : createBrowserProvider(),
-    }
+  const app = mode === 'app'
+  if (app && !params.has('sim')) {
+    return { provider: createNativeProvider(plugin) }
   }
 
   const route = SIM_ROUTES[params.get('sim') ?? ''] ?? DEFAULT_SIM_ROUTE
-  const rate = Number(params.get('speed') ?? '1')
+  const rate = Number(params.get('speed') ?? (app ? '1' : PREVIEW_SPEED))
   const sim = createSimulatedProvider(route, { rate })
   return {
-    provider: native ? withKeepAlive(sim, plugin) : sim,
+    provider: app ? withKeepAlive(sim, plugin) : sim,
     sim: { controller: sim.controller, route },
   }
 }

@@ -1,11 +1,4 @@
-import {
-  type RefObject,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react'
+import { type RefObject, useCallback, useEffect, useRef, useState } from 'react'
 import { AlarmOverlay } from '../components/alarm/AlarmOverlay'
 import { SnoozeNotice } from '../components/alarm/SnoozeNotice'
 import { Logo } from '../components/brand/Logo'
@@ -18,15 +11,11 @@ import { DestinationSearch } from '../components/search/DestinationSearch'
 import { SimPanel } from '../components/sim/SimPanel'
 import { DiagnosticsPanel } from '../components/diagnostics/DiagnosticsPanel'
 import { NativeSetupNotices } from '../components/native/NativeSetupNotices'
-import { InstallButton } from '../components/pwa/InstallButton'
-import { PwaNotices } from '../components/pwa/PwaNotices'
-import { LocationExplainer } from '../components/system/LocationExplainer'
 import { LocationNotice } from '../components/system/LocationNotice'
 import { RecordToggle } from '../components/trip/RecordToggle'
 import { RideLogCard } from '../components/trip/RideLogCard'
 import { SoundSettings } from '../components/trip/SoundSettings'
 import { TripControls } from '../components/trip/TripControls'
-import { ReturnNotice } from '../components/trip/ReturnNotice'
 import { TripEndedCard } from '../components/trip/TripEndedCard'
 import { TripIntroSheet } from '../components/trip/TripIntroSheet'
 import { TripNotices } from '../components/trip/TripNotices'
@@ -35,18 +24,11 @@ import { copy } from '../content/copy'
 import { useAlarm } from '../features/alarm/useAlarm'
 import type { DiagnosticsInput } from '../features/diagnostics/buildDiagnostics'
 import { useNativeStatus } from '../features/native/useNativeStatus'
-import { useGeolocationPermission } from '../features/location/useGeolocationPermission'
 import { useLocationTracking } from '../features/location/useLocationTracking'
-import {
-  type InstallPromptStore,
-  installPrompt as defaultInstallPrompt,
-} from '../features/pwa/installPrompt'
-import { useAppUpdate } from '../features/pwa/useAppUpdate'
-import { useOnlineStatus } from '../features/pwa/useOnlineStatus'
+import { useOnlineStatus } from '../features/network/useOnlineStatus'
 import { useSettings } from '../features/settings/useSettings'
 import type { Destination } from '../features/trip/types'
 import { useDistanceAnnouncer } from '../features/trip/announcements'
-import { useBackgroundReturn } from '../features/trip/useBackgroundReturn'
 import {
   rideLogFilename,
   useRideRecorder,
@@ -67,21 +49,12 @@ import {
 } from '../services/location/selectSource'
 import { downloadJson } from '../services/downloadFile'
 import { type ParaPoPlugin, ParaPo } from '../services/native/paraPo'
-import {
-  type Capabilities,
-  capabilities as platformCapabilities,
-  isNative,
-} from '../services/platform'
+import { APK_URL, type AppMode, appMode } from '../services/platform'
 import type { KeyValueStore } from '../services/storage'
 import {
   vibration as defaultVibration,
   type Vibration,
 } from '../services/vibration'
-import {
-  type ScreenWakeLock,
-  NO_WAKE_LOCK,
-  screenWakeLock as defaultWakeLock,
-} from '../services/wakeLock'
 
 /** Frames about 900 m around the user: street level, with some context. */
 const USER_FOCUS_RADIUS_M = 300
@@ -104,31 +77,28 @@ function useOverlayInset(ref: RefObject<HTMLElement | null>): number {
   return inset
 }
 
-/** The public demo: a simulated ride down EDSA at 10× speed. */
+/** The demo: a simulated ride down EDSA at 10× speed. */
 const DEMO_HREF = '/?sim=edsa&speed=10'
 
 /**
  * The Android app rings through the native alarm (alarm volume, wakes the
- * screen); the website uses Web Audio and the Vibration API.
+ * screen); the browser preview uses Web Audio and the Vibration API.
  */
-const nativeAlarm = isNative
-  ? createNativeAlarm(ParaPo, defaultAlarmAudio)
-  : null
+const nativeAlarm =
+  appMode === 'app' ? createNativeAlarm(ParaPo, defaultAlarmAudio) : null
 const platformAudio = nativeAlarm?.audio ?? defaultAlarmAudio
 const platformVibration = nativeAlarm?.vibration ?? defaultVibration
 
 type AppProps = {
   /** Injected in tests; defaults to real GPS, or a demo ride with ?sim. */
   locationSource?: LocationSource
-  /** Injected in tests; default to the real browser APIs. */
+  /** Injected in tests; default to the real native or Web Audio APIs. */
   audio?: AlarmAudio
   vibration?: Vibration
-  wakeLock?: ScreenWakeLock
   settingsStore?: KeyValueStore
-  installPrompt?: InstallPromptStore
-  /** What the platform allows; the Android app tracks with the screen off. */
-  capabilities?: Capabilities
-  /** Para Po's Android plugin; absent on the web. */
+  /** The Android app, or the browser preview (demo ride only). */
+  mode?: AppMode
+  /** Para Po's Android plugin; absent in the preview. */
   nativeApi?: ParaPoPlugin | undefined
 }
 
@@ -136,30 +106,23 @@ export default function App({
   locationSource,
   audio = platformAudio,
   vibration = platformVibration,
-  wakeLock: webWakeLock = defaultWakeLock,
   settingsStore,
-  installPrompt = defaultInstallPrompt,
-  capabilities = platformCapabilities,
-  nativeApi = isNative ? ParaPo : undefined,
+  mode = appMode,
+  nativeApi = mode === 'app' ? ParaPo : undefined,
 }: AppProps) {
-  // In the Android app the screen may turn off: the foreground service keeps
-  // Para Po running, so there's no wake lock to hold.
-  const wakeLock = capabilities.backgroundTracking ? NO_WAKE_LOCK : webWakeLock
+  const isApp = mode === 'app'
   const [source] = useState<LocationSource>(
-    () => locationSource ?? selectLocationSource(window.location.search),
+    () =>
+      locationSource ?? selectLocationSource(window.location.search, { mode }),
   )
   const isSim = source.sim !== undefined
 
   const settings = useSettings(settingsStore)
   const nativeStatus = useNativeStatus(nativeApi)
   const online = useOnlineStatus()
-  const appUpdate = useAppUpdate()
   const { radiusM, ringtoneId } = settings
   const [destination, setDestination] = useState<Destination | null>(null)
   const [focus, setFocus] = useState<MapFocusRequest | null>(null)
-  const [explainerFor, setExplainerFor] = useState<'locate' | 'trip' | null>(
-    null,
-  )
   /** Follow mode during a trip; off once the user pans, on again via locate. */
   const [following, setFollowing] = useState(true)
   const [introOpen, setIntroOpen] = useState(false)
@@ -167,12 +130,7 @@ export default function App({
   const topInsetPx = useOverlayInset(overlayRef)
 
   const location = useLocationTracking(source.provider)
-  const permission = useGeolocationPermission(!isSim)
   const { fix, start: startLocation, stop: stopLocation } = location
-  const wakeStatus = useSyncExternalStore(
-    wakeLock.subscribe,
-    wakeLock.getStatus,
-  )
 
   // The alarm and the trip need each other: the trip rings the alarm, and a
   // snoozed alarm only rings again while the trip is still on.
@@ -214,7 +172,6 @@ export default function App({
     startLocation,
     stopLocation,
     audio,
-    wakeLock,
     onAlarm: handleAlarm,
     onReading: recorder.reading,
   })
@@ -237,15 +194,6 @@ export default function App({
   }, [trip.isActive])
   const tripActive = trip.phase === 'active'
 
-  /** Explain before the browser asks for location, unless it already decided. */
-  // (The Android app asks through the system dialog; the first-trip intro
-  // already explains it.)
-  const needsExplainer =
-    !isSim &&
-    !capabilities.backgroundTracking &&
-    permission !== 'granted' &&
-    permission !== 'denied'
-
   const handleLocate = useCallback(() => {
     setFollowing(true)
     if (fix) {
@@ -256,20 +204,17 @@ export default function App({
       return
     }
     if (location.status === 'locating') return
-    if (needsExplainer) setExplainerFor('locate')
-    else startTracking()
-  }, [fix, location.status, needsExplainer, startTracking])
+    startTracking()
+  }, [fix, location.status, startTracking])
 
   const handleStartTrip = useCallback(() => {
     setFollowing(true)
-    // First trip: explain keeping the app open (and location, if needed).
-    // The sheet's button is then the tap that starts the trip.
-    if (!settings.introSeen) setIntroOpen(true)
-    // Skip the location explainer if location is already running.
-    else if (needsExplainer && location.status === 'off')
-      setExplainerFor('trip')
+    // First trip in the app: explain that the phone can be locked, and the
+    // permissions coming next. The sheet's button is then the tap that
+    // starts the trip.
+    if (isApp && !settings.introSeen) setIntroOpen(true)
     else beginTrip()
-  }, [settings.introSeen, needsExplainer, location.status, beginTrip])
+  }, [isApp, settings.introSeen, beginTrip])
 
   const handleEndTrip = useCallback(() => {
     alarm.stop()
@@ -320,9 +265,6 @@ export default function App({
   }, [trip])
 
   const distanceM = destination && fix ? haversineM(fix, destination) : null
-  const backgroundReturn = useBackgroundReturn(
-    tripActive && !capabilities.backgroundTracking,
-  )
   const announcement = useDistanceAnnouncer(distanceM, radiusM, tripActive)
   const follow: FollowTarget | null =
     trip.phase === 'active' && following && fix && destination
@@ -331,7 +273,7 @@ export default function App({
   const ringing = alarm.state.status === 'ringing' ? alarm.state : null
   const diagnostics: DiagnosticsInput = {
     version: __APP_VERSION__,
-    platform: isNative ? 'android' : 'web',
+    platform: isApp ? 'android' : 'web',
     userAgent: navigator.userAgent,
     native: nativeStatus,
     locationStatus: location.status,
@@ -345,7 +287,7 @@ export default function App({
     recording: recorder.recording,
   }
   // While a dialog is open, everything behind it is unreachable (inert).
-  const modalOpen = ringing !== null || explainerFor !== null || introOpen
+  const modalOpen = ringing !== null || introOpen
 
   return (
     <>
@@ -356,9 +298,18 @@ export default function App({
             <h1 className="text-base leading-tight font-bold">
               {copy.appName}
             </h1>
-            <p className="text-xs text-white/80">{copy.tagline}</p>
+            <p className="text-xs text-white/80">
+              {isApp ? copy.tagline : copy.preview.banner}
+            </p>
           </div>
-          <InstallButton store={installPrompt} />
+          {!isApp && (
+            <a
+              href={APK_URL}
+              className="ml-auto rounded-full bg-jeep-yellow px-3 py-1.5 text-sm font-bold text-navy focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+            >
+              {copy.preview.getApp}
+            </a>
+          )}
         </header>
 
         <main className="relative min-h-0 flex-1">
@@ -387,7 +338,7 @@ export default function App({
                 controller={source.sim.controller}
                 suggestedStop={source.sim.route.suggestedStop}
                 onUseStop={handleUseSimStop}
-                exitHref="/"
+                exitHref={isApp ? '/' : undefined}
               />
             )}
           </div>
@@ -420,20 +371,13 @@ export default function App({
                 batteryTipDismissed={settings.batteryTipDismissed}
                 onDismissBatteryTip={settings.dismissBatteryTip}
               />
-              <PwaNotices
-                online={online}
-                needRefresh={appUpdate.needRefresh}
-                offlineReady={appUpdate.offlineReady}
-                tripActive={trip.phase === 'active'}
-                onUpdate={appUpdate.update}
-                onDismissUpdate={appUpdate.dismissUpdate}
-                onDismissOfflineReady={appUpdate.dismissOfflineReady}
-              />
-              {backgroundReturn.awayMs !== null && (
-                <ReturnNotice
-                  awayMs={backgroundReturn.awayMs}
-                  onDismiss={backgroundReturn.dismiss}
-                />
+              {!online && (
+                <p
+                  role="status"
+                  className="rounded-xl bg-jeep-yellow/25 p-3 text-sm text-ink"
+                >
+                  {copy.network.offline}
+                </p>
               )}
               {recorder.recording && (
                 <p
@@ -464,8 +408,7 @@ export default function App({
               )}
               {trip.phase === 'active' && (
                 <TripNotices
-                  wakeLock={wakeStatus}
-                  backgroundTracking={capabilities.backgroundTracking}
+                  backgroundTracking={isApp}
                   startedNear={trip.startedNear}
                   stopName={destination?.name}
                   gpsStale={trip.gpsStale}
@@ -498,7 +441,7 @@ export default function App({
             </>
           }
           emptyExtra={
-            isSim ? undefined : (
+            !isApp || isSim ? undefined : (
               <a
                 href={DEMO_HREF}
                 className="mt-1 inline-block rounded text-sm font-semibold text-navy underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-navy focus-visible:outline-none"
@@ -547,11 +490,6 @@ export default function App({
 
       {introOpen && (
         <TripIntroSheet
-          mentionLocation={
-            capabilities.backgroundTracking ||
-            (needsExplainer && location.status === 'off')
-          }
-          backgroundTracking={capabilities.backgroundTracking}
           onStart={() => {
             setIntroOpen(false)
             settings.markIntroSeen()
@@ -559,19 +497,6 @@ export default function App({
             beginTrip()
           }}
           onCancel={() => setIntroOpen(false)}
-        />
-      )}
-
-      {explainerFor && (
-        <LocationExplainer
-          onAllow={() => {
-            const intent = explainerFor
-            setExplainerFor(null)
-            // Still inside the tap, so the trip can unlock sound.
-            if (intent === 'trip') beginTrip()
-            else startTracking()
-          }}
-          onCancel={() => setExplainerFor(null)}
         />
       )}
     </>

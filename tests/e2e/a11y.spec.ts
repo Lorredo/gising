@@ -33,15 +33,11 @@ test('start screen has no detectable accessibility violations', async ({
   expect(await audit(page)).toEqual([])
 })
 
-test('trip, intro and alarm screens have none either', async ({ page }) => {
-  await page.goto('/?sim=edsa&speed=10')
+test('trip and alarm screens have none either', async ({ page }) => {
+  await page.goto('/')
   await page.getByRole('button', { name: 'Set stop: Ayala' }).click()
 
   await page.getByRole('button', { name: 'Start trip' }).click()
-  await expect(page.getByRole('dialog')).toBeVisible()
-  expect(await audit(page), 'first-trip intro').toEqual([])
-
-  await page.getByRole('button', { name: 'Got it, start trip' }).click()
   await expect(page.getByRole('button', { name: 'End trip' })).toBeVisible()
   expect(await audit(page), 'trip running').toEqual([])
 
@@ -57,7 +53,7 @@ test.describe('short screens (iPhone SE size)', () => {
   test('the map stays usable and Start trip stays reachable', async ({
     page,
   }) => {
-    await page.goto('/?sim=edsa&speed=10')
+    await page.goto('/')
     await page.getByRole('button', { name: 'Set stop: Ayala' }).click()
 
     const map = await page.locator('.leaflet-container').boundingBox()
@@ -77,10 +73,9 @@ test.describe('short screens (iPhone SE size)', () => {
   test('during a demo trip the rider stays visible, not under the controls', async ({
     page,
   }) => {
-    await page.goto('/?sim=edsa&speed=10')
+    await page.goto('/')
     await page.getByRole('button', { name: 'Set stop: Ayala' }).click()
     await page.getByRole('button', { name: 'Start trip' }).click()
-    await page.getByRole('button', { name: 'Got it, start trip' }).click()
     await page.getByRole('slider', { name: 'Ride progress' }).fill('11000')
     await page.getByRole('button', { name: 'Pause' }).click()
 

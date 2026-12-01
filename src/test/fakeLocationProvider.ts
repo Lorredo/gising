@@ -15,7 +15,7 @@ export function createFakeProvider() {
     listener = null
   })
   const provider: LocationProvider = {
-    kind: 'browser',
+    kind: 'native',
     start: vi.fn((next: LocationListener) => {
       listener = next
       return stop

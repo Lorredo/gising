@@ -59,7 +59,7 @@ export function useLocationTracking(
       },
     })
 
-    // Some errors (unsupported, insecure) are reported before start() returns.
+    // Some errors (like permission denied) can arrive before start() returns.
     if (!active) {
       stopProvider()
       return

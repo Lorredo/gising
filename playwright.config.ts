@@ -16,15 +16,15 @@ export default defineConfig({
   projects: [
     {
       name: 'mobile-chrome',
-      testIgnore: /pwa\.spec\.ts/,
+      testIgnore: /sw-cleanup\.spec\.ts/,
       use: {
         ...devices['Pixel 7'],
         baseURL: `http://localhost:${DEV_PORT}`,
       },
     },
     {
-      name: 'pwa-build',
-      testMatch: /pwa\.spec\.ts/,
+      name: 'production-build',
+      testMatch: /sw-cleanup\.spec\.ts/,
       use: {
         ...devices['Pixel 7'],
         baseURL: `http://localhost:${PREVIEW_PORT}`,

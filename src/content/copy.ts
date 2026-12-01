@@ -38,12 +38,6 @@ export const copy = {
   location: {
     locate: 'Show my location',
     recenter: 'Center on my location',
-    explainer: {
-      title: 'Allow location?',
-      body: "Para Po uses your location to know when you're close to your stop. It stays on your phone and is never uploaded.",
-      allow: 'Allow location',
-      notNow: 'Not now',
-    },
     locating: 'Finding your location…',
     weakSignal:
       'GPS signal is weak, so the distance may be off. Try near a window.',
@@ -55,15 +49,7 @@ export const copy = {
     errors: {
       'permission-denied': {
         title: 'Location is blocked',
-        body: 'Turn it on, then tap the location button again. Android Chrome: tap the icon left of the address › Permissions › Location. iPhone: Settings › Privacy & Security › Location Services › Safari Websites.',
-      },
-      insecure: {
-        title: 'Location needs a secure connection',
-        body: 'Open Para Po with an https:// address to use your location.',
-      },
-      unsupported: {
-        title: "This browser can't share location",
-        body: 'Try the latest Chrome or Safari.',
+        body: 'Allow it in Settings › Apps › Para Po › Permissions › Location, then tap the location button again.',
       },
     },
   },
@@ -85,11 +71,8 @@ export const copy = {
     yourStop: 'your stop',
     settingsSummary: (radius: string, sound: string) =>
       `Alarm settings · ${radius} · ${sound}`,
-    screenOn: 'Screen will stay on. Keep Para Po open until your stop.',
     backgroundOn:
       "Para Po keeps watching with the screen off. You can lock your phone; just don't swipe Para Po away until your stop.",
-    wakeLockUnavailable:
-      "This browser can't keep your screen on. Keep Para Po open and turn off auto-lock, or the alarm may not ring.",
     startedNear: (name: string) =>
       `You're already near ${name}. Para Po will ring after you move away and come back.`,
     gpsStale:
@@ -108,22 +91,13 @@ export const copy = {
   },
   tripIntro: {
     title: 'Before your first trip',
-    keepOpen:
-      'Keep Para Po open and on screen until your stop. Phones pause web apps when the screen locks or you switch apps.',
-    keepOpenNative:
+    lockOk:
       "You can lock your phone and use other apps: Para Po keeps watching in the background. Just don't swipe it away from your recent apps until your stop.",
     volume: "Turn your volume up. Para Po can't change it for you.",
-    location:
-      'Para Po will ask for your location next. It stays on your phone and is never uploaded.',
-    locationNative:
+    permissions:
       'Para Po will ask for your location and to show notifications next. Your location stays on your phone.',
     start: 'Got it, start trip',
     cancel: 'Not now',
-  },
-  returned: {
-    body: (away: string) =>
-      `Para Po was in the background for ${away}, so tracking may have paused. Keep it open on screen until your stop.`,
-    dismiss: 'OK',
   },
   record: {
     section: 'Testing tools',
@@ -156,23 +130,13 @@ export const copy = {
     try: 'No ride right now? Try a demo ride',
     exit: 'Exit demo',
   },
-  pwa: {
-    install: 'Install',
+  network: {
     offline:
       "You're offline. GPS and the alarm still work; the map and search need a connection.",
-    updateReady: 'A new version of Para Po is ready.',
-    update: 'Update',
-    later: 'Later',
-    offlineReady: 'Para Po can now open without internet.',
-    ok: 'OK',
-    ios: {
-      title: 'Add Para Po to your Home Screen',
-      step1: 'In Safari, tap Share',
-      step2: 'Scroll down and tap "Add to Home Screen".',
-      step3: 'Tap "Add".',
-      why: 'Para Po then opens full screen, like an app, straight from your Home Screen.',
-      done: 'Got it',
-    },
+  },
+  preview: {
+    banner: 'Preview of the Android app',
+    getApp: 'Get the app',
   },
   radius: {
     label: 'Alert me within',

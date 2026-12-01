@@ -82,9 +82,9 @@ describe('useLocationTracking', () => {
   it('handles errors reported before start() returns', () => {
     let stopped = false
     const provider: LocationProvider = {
-      kind: 'browser',
+      kind: 'native',
       start(listener) {
-        listener.onError('insecure')
+        listener.onError('permission-denied')
         return () => {
           stopped = true
         }
@@ -93,7 +93,7 @@ describe('useLocationTracking', () => {
     const { result } = renderHook(() => useLocationTracking(provider))
     act(() => result.current.start())
     expect(result.current.status).toBe('error')
-    expect(result.current.error).toBe('insecure')
+    expect(result.current.error).toBe('permission-denied')
     expect(stopped).toBe(true)
 
     // It can be started again afterwards.

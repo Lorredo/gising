@@ -17,48 +17,16 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     tailwindcss(),
+    // Para Po used to be an installable PWA. It's an Android app now, and
+    // the website is only a preview. This ships a service worker that
+    // unregisters itself and deletes its caches, so phones that installed
+    // the old PWA load the current site instead of a stale cached copy.
+    // (Remove once old installs have had time to pick it up.)
     VitePWA({
-      // The Android app ships its files inside the APK: no service worker,
-      // nothing to cache or update over the web. (Its hooks become no-ops.)
       disable: mode === 'android',
-      // We show our own "update ready" prompt, and never reload mid-trip.
-      registerType: 'prompt',
+      selfDestroying: true,
       injectRegister: false,
-      manifest: {
-        name: 'Para Po',
-        short_name: 'Para Po',
-        description:
-          'A destination alarm for jeepney, bus and train commuters. Your stop, never missed.',
-        lang: 'en',
-        start_url: '/',
-        scope: '/',
-        display: 'standalone',
-        orientation: 'portrait',
-        background_color: '#FAF7F2',
-        theme_color: '#0B3C5D',
-        categories: ['travel', 'navigation', 'utilities'],
-        icons: [
-          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
-          {
-            src: '/icons/maskable-512.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'maskable',
-          },
-        ],
-      },
-      workbox: {
-        // The app shell: code, styles, fonts, icons. Sounds are synthesised,
-        // so there are no audio files to cache.
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        navigateFallback: '/index.html',
-        cleanupOutdatedCaches: true,
-        // Map tiles and search are deliberately NOT cached by the service
-        // worker: OpenStreetMap's policies discourage it. The browser's
-        // normal HTTP cache still applies.
-        runtimeCaching: [],
-      },
+      manifest: false,
     }),
   ],
   test: {

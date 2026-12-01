@@ -98,7 +98,9 @@ test('preview plays one cycle of the chosen sound', async ({ page }) => {
 
   await page.getByLabel('Alarm sound').selectOption('chime')
   await page.getByRole('button', { name: 'Preview' }).click()
-  await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: 'Stop', exact: true }),
+  ).toBeVisible()
 
   // Chime is 4 notes, then the button resets on its own.
   await expect(page.getByRole('button', { name: 'Preview' })).toBeVisible({

@@ -6,7 +6,6 @@ import {
 } from '../../lib/geo/geofence'
 import type { AlarmAudio } from '../../services/audio/alarmAudio'
 import type { LocationFix } from '../../services/location/types'
-import type { ScreenWakeLock } from '../../services/wakeLock'
 import type { Destination } from './types'
 
 export type TripPhase = 'planning' | 'active' | 'ended'
@@ -22,7 +21,6 @@ type UseTripOptions = {
   startLocation: () => void
   stopLocation: () => void
   audio: AlarmAudio
-  wakeLock: ScreenWakeLock
   /** The geofence decided it's time to ring. */
   onAlarm: (reason: 'arrived' | 'passed') => void
   /** Every reading and the geofence's verdict on it (for the ride recorder). */
@@ -31,8 +29,8 @@ type UseTripOptions = {
 }
 
 /**
- * Runs a trip: one tap starts sound, screen wake lock and GPS together,
- * then every GPS reading goes through the geofence until it says "ring".
+ * Runs a trip: one tap unlocks sound and starts GPS, then every GPS reading
+ * goes through the geofence until it says "ring".
  */
 export function useTrip({
   destination,
@@ -41,7 +39,6 @@ export function useTrip({
   startLocation,
   stopLocation,
   audio,
-  wakeLock,
   onAlarm,
   onReading,
   watchdogMs = GPS_WATCHDOG_MS,
@@ -78,7 +75,6 @@ export function useTrip({
   const start = useCallback(() => {
     if (!destination || phaseRef.current === 'active') return
     void audio.unlock()
-    void wakeLock.request()
     resetGeofence()
     setGpsStale(false)
     lastFixAtRef.current = Date.now()
@@ -86,16 +82,15 @@ export function useTrip({
     lastFixRef.current = fix
     setPhaseBoth('active')
     startLocation()
-  }, [destination, audio, wakeLock, fix, startLocation])
+  }, [destination, audio, fix, startLocation])
 
   const shutDown = useCallback(
     (next: TripPhase) => {
       stopLocation()
-      wakeLock.release()
       setGpsStale(false)
       setPhaseBoth(next)
     },
-    [stopLocation, wakeLock],
+    [stopLocation],
   )
 
   /** Stop the trip without arriving. */
@@ -154,9 +149,6 @@ export function useTrip({
     }, WATCHDOG_CHECK_MS)
     return () => clearInterval(timer)
   }, [phase, watchdogMs])
-
-  // Never leave the screen locked on after the app goes away.
-  useEffect(() => () => wakeLock.release(), [wakeLock])
 
   /** For the alarm's snooze: ring again only while the trip is still on. */
   const isActive = useCallback(() => phaseRef.current === 'active', [])

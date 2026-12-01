@@ -2,25 +2,16 @@ import { useEffect, useId, useRef } from 'react'
 import { copy } from '../../content/copy'
 
 type TripIntroSheetProps = {
-  /** Mention that the browser will ask for location next. */
-  mentionLocation: boolean
-  /** Android app: tracking continues with the screen off. */
-  backgroundTracking?: boolean
   /** Starts the trip. This tap is what lets the alarm make sound later. */
   onStart: () => void
   onCancel: () => void
 }
 
 /**
- * Shown before the first trip only. A web app can't run in the background,
- * so the most important thing a rider must know is to keep it on screen.
+ * Shown before the first trip only: Para Po keeps working with the screen
+ * locked, as long as it isn't swiped away, and it asks for permissions next.
  */
-export function TripIntroSheet({
-  mentionLocation,
-  backgroundTracking = false,
-  onStart,
-  onCancel,
-}: TripIntroSheetProps) {
+export function TripIntroSheet({ onStart, onCancel }: TripIntroSheetProps) {
   const titleId = useId()
   const startRef = useRef<HTMLButtonElement>(null)
 
@@ -50,19 +41,9 @@ export function TripIntroSheet({
           {copy.tripIntro.title}
         </h2>
         <ul className="space-y-3 text-sm text-ink/90">
-          <Point icon="📱">
-            {backgroundTracking
-              ? copy.tripIntro.keepOpenNative
-              : copy.tripIntro.keepOpen}
-          </Point>
+          <Point icon="📱">{copy.tripIntro.lockOk}</Point>
           <Point icon="🔊">{copy.tripIntro.volume}</Point>
-          {mentionLocation && (
-            <Point icon="📍">
-              {backgroundTracking
-                ? copy.tripIntro.locationNative
-                : copy.tripIntro.location}
-            </Point>
-          )}
+          <Point icon="📍">{copy.tripIntro.permissions}</Point>
         </ul>
         <div className="flex flex-col gap-2 sm:flex-row-reverse">
           <button
