@@ -4,11 +4,14 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     tailwindcss(),
     VitePWA({
+      // The Android app ships its files inside the APK: no service worker,
+      // nothing to cache or update over the web. (Its hooks become no-ops.)
+      disable: mode === 'android',
       // We show our own "update ready" prompt, and never reload mid-trip.
       registerType: 'prompt',
       injectRegister: false,
@@ -68,4 +71,4 @@ export default defineConfig({
       },
     },
   },
-})
+}))

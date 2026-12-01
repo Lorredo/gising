@@ -1,7 +1,7 @@
 {
   "name": "para-po",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -16,9 +16,15 @@
     "format:check": "prettier --check .",
     "test:e2e": "playwright test",
     "icons": "node scripts/generate-icons.mjs",
-    "media": "node scripts/capture-media.mjs"
+    "media": "node scripts/capture-media.mjs",
+    "build:android": "tsc -b && vite build --mode android",
+    "android:sync": "npm run build:android && cap sync android",
+    "android:apk": "npm run android:sync && cd android && JAVA_HOME='/Applications/Android Studio.app/Contents/jbr/Contents/Home' ./gradlew assembleDebug"
   },
   "dependencies": {
+    "@capacitor-community/background-geolocation": "^1.3.2",
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
     "leaflet": "^1.9.4",
     "react": "^19.3.1",
@@ -27,6 +33,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@capacitor/cli": "^8.6.3",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
