@@ -99,17 +99,25 @@ try {
     ['drawable-port-xxhdpi', 960, 1600],
     ['drawable-port-xxxhdpi', 1280, 1920],
   ]
-  for (const [dir, w, h] of splashes) {
-    await mkdir(path(`${RES}/${dir}`), { recursive: true })
-    await renderHtml(
-      browser,
-      splashHtml(w, h),
-      w,
-      h,
-      path(`${RES}/${dir}/splash.png`),
-    )
+  // Light, plus a dark version for when the phone is in dark mode.
+  for (const [base, w, h] of splashes) {
+    for (const theme of ['light', 'dark']) {
+      // Android's qualifier order: orientation, then night, then density.
+      const dir =
+        theme === 'light'
+          ? base
+          : base.replace(/^drawable(-land|-port)?/, 'drawable$1-night')
+      await mkdir(path(`${RES}/${dir}`), { recursive: true })
+      await renderHtml(
+        browser,
+        splashHtml(w, h, theme),
+        w,
+        h,
+        path(`${RES}/${dir}/splash.png`),
+      )
+    }
   }
-  done.push(`${RES}/drawable*/splash.png`)
+  done.push(`${RES}/drawable*/splash.png (light and night)`)
 } finally {
   await browser.close()
 }

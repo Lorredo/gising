@@ -18,7 +18,7 @@ test('tap sets the stop, slider resizes the circle, clear removes it', async ({
 }) => {
   const map = page.locator('.leaflet-container')
   const pin = page.locator('.para-po-pin')
-  const circle = page.locator('path[fill="#2A9D8F"]')
+  const circle = page.locator('path.para-po-radius')
 
   // Tap positions relative to the map's real size, so layout changes
   // elsewhere can't push them onto the panel.

@@ -50,10 +50,13 @@ export function notificationSvg() {
   </svg>`
 }
 
-/** Splash: the rounded icon centred on navy, sized to the shorter side. */
-export function splashHtml(width, height) {
+/** The app's background colours (the `canvas` token in src/index.css). */
+export const CANVAS = { light: '#FFFFFF', dark: '#161618' }
+
+/** Splash: the rounded icon centred on the app background, light or dark. */
+export function splashHtml(width, height, theme = 'light') {
   const size = Math.round(Math.min(width, height) * 0.32)
-  return `<html><body style="margin:0;width:${width}px;height:${height}px;background:${NAVY};display:flex;align-items:center;justify-content:center">
+  return `<html><body style="margin:0;width:${width}px;height:${height}px;background:${CANVAS[theme]};display:flex;align-items:center;justify-content:center">
     <div style="width:${size}px;height:${size}px">${iconSvg({ background: 'rounded', scale: 1 }).replace('<svg ', `<svg width="${size}" height="${size}" `)}</div>
   </body></html>`
 }

@@ -55,7 +55,7 @@ test('search, pick a result, and the map flies to the stop', async ({
   // At the city-wide default zoom a 300 m circle is only ~16 px wide.
   // After flying in to frame the stop it should take up a good part of the
   // map (what's left of it under the search bar and demo controls).
-  const circle = page.locator('path[fill="#2A9D8F"]')
+  const circle = page.locator('path.para-po-radius')
   await expect
     .poll(async () => (await circle.boundingBox())?.width ?? 0)
     .toBeGreaterThan(50)

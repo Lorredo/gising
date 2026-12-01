@@ -64,12 +64,13 @@ type MapViewProps = {
   topInsetPx?: number
 }
 
+/** The alert zone, in the accent colour (see the tokens in index.css). */
 const RADIUS_STYLE = {
   className: 'para-po-radius',
-  color: '#2A9D8F',
-  weight: 2,
-  fillColor: '#2A9D8F',
-  fillOpacity: 0.15,
+  color: '#FFB703',
+  weight: 2.5,
+  fillColor: '#FFB703',
+  fillOpacity: 0.2,
 }
 
 export function MapView({

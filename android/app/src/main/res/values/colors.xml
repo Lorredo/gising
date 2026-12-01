@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The app background (the `canvas` token in src/index.css). -->
+    <color name="parapo_canvas">#FFFFFF</color>
+</resources>

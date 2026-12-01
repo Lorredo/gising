@@ -22,7 +22,7 @@ This is the living plan for Para Po, a web-based destination alarm (PWA) for jee
 | M8 Resilience and polish                       | ✅ Done                             |
 | M9 Real-ride field test and portfolio README   | 🟡 In progress: field test pending  |
 | M10 Para Po for Android (Capacitor)            | ✅ Done: Samsung field test pending |
-| M11 Android-first, minimalist redesign         | 🟡 In progress: R1 of R5 done       |
+| M11 Android-first, minimalist redesign         | 🟡 In progress: R2 of R5 done       |
 
 ## Goals and constraints
 
@@ -245,11 +245,11 @@ The Android app is the product now. The website stays only as a preview that pla
   - removed install prompts, update prompts, browser GPS, the screen wake lock, the background-return notice and the location explainer;
   - a self-destroying service worker cleans up old PWA installs (tested in Playwright against a production build);
   - e2e tests drive the preview's demo ride.
-- [ ] **R2 design system:**
-  - monochrome + amber tokens, light and dark;
-  - `src/components/ui/` building blocks;
-  - grey map tiles;
-  - Android DayNight theme, edge-to-edge.
+- [x] **R2 design system:**
+  - monochrome + amber tokens that follow the phone's light/dark setting (`src/index.css`);
+  - `src/components/ui/` building blocks (Button, IconButton, Chip, Card, ListGroup, Toggle, StatusPill, Sheet), each tested;
+  - grey map tiles (inverted in dark mode), an amber pin and radius;
+  - Android: day/night window and splash colours. The DayNight theme makes the WebView report dark mode, and Capacitor 8 already draws edge-to-edge on WebView 140+.
 - [ ] **R3 main screen:**
   - full-screen map, search pill, one bottom card per trip state;
   - radius chips;
@@ -336,6 +336,9 @@ Choices made during the build, and why.
 | M11  | Android app only; the website becomes a demo-only preview                         | The app does what a browser can't (track and ring with the screen locked). Keeping the site as a preview lets portfolio visitors try Para Po without installing an APK.                                                                                                             |
 | M11  | Ship a self-destroying service worker instead of just deleting it                 | Phones that installed the old PWA would otherwise keep serving the cached old app indefinitely. The new worker at the same `/sw.js` address unregisters itself and deletes the caches; `sw.js` is served uncached so they pick it up.                                               |
 | M11  | Keep the Vibration API in the preview                                             | It's small, tested, and makes the preview's alarm feel real on Android phones' browsers. The app vibrates natively.                                                                                                                                                                 |
+| M11  | Grey map via a CSS filter on OSM's tiles                                          | Matches the monochrome UI and makes the amber pin pop, with no new tile provider, API key or caching. Inverted for dark mode; checked on the emulator and it reads well.                                                                                                            |
+| M11  | `lucide-react` icons, pinned to a release a few weeks old                         | Consistent line icons instead of emoji; tree-shaken, ISC licence. Pinning an older exact version avoids pulling in a just-published release.                                                                                                                                        |
+| M11  | Splash qualifiers `drawable-port-night-*`, not `drawable-night-port-*`            | Found by the Gradle build: Android requires orientation before night mode in resource folder names.                                                                                                                                                                                 |
 
 ## Risks and mitigations
 

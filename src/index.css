@@ -1,10 +1,59 @@
 @import 'tailwindcss';
 
 /*
+ * Para Po's design tokens: neutral greys plus one accent.
+ *
+ * - Amber (from the app icon) is the only colour, and it's reserved for what
+ *   matters: the main action, the stop pin and its radius, and the alarm.
+ *   Text on amber is near-black (about 11:1 contrast).
+ * - Red appears only on errors.
+ * - Light and dark follow the phone's setting. (The Android theme is
+ *   DayNight, so the WebView reports it.)
+ */
+:root {
+  --pp-canvas: #ffffff;
+  --pp-surface: #f4f4f5;
+  --pp-line: #e4e4e7;
+  --pp-fg: #111111;
+  --pp-muted: #63636a;
+  --pp-danger: #c4320a;
+  --pp-scrim: rgb(0 0 0 / 0.45);
+  --pp-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --pp-canvas: #161618;
+    --pp-surface: #232326;
+    --pp-line: #34343a;
+    --pp-fg: #f4f4f5;
+    --pp-muted: #a1a1aa;
+    --pp-danger: #ff8a65;
+    --pp-scrim: rgb(0 0 0 / 0.6);
+    --pp-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.5);
+  }
+}
+
+@theme inline {
+  --color-canvas: var(--pp-canvas);
+  --color-surface: var(--pp-surface);
+  --color-line: var(--pp-line);
+  --color-fg: var(--pp-fg);
+  --color-muted: var(--pp-muted);
+  --color-danger: var(--pp-danger);
+  --color-scrim: var(--pp-scrim);
+  --shadow-float: var(--pp-shadow);
+}
+
+/*
  * Para Po brand tokens.
  * Signal Red is reserved for the alarm state so it always means "now".
  */
 @theme {
+  --color-accent: #ffb703;
+  --color-on-accent: #111111;
+
+  /* Old palette, removed once every screen uses the tokens above. */
   --color-jeep-yellow: #ffb703;
   --color-navy: #0b3c5d;
   --color-signal-red: #e63946;
@@ -55,6 +104,53 @@
   body {
     @apply bg-paper font-sans text-ink antialiased;
   }
+}
+
+/*
+ * The map in greys, so the amber pin and radius stand out and it matches
+ * the rest of the UI. (A CSS filter on the tiles OSM serves: nothing is
+ * re-hosted or cached.) In dark mode the tiles are inverted too.
+ */
+.leaflet-container {
+  background: var(--pp-surface);
+  font-family: var(--font-sans);
+}
+.leaflet-tile-pane {
+  filter: grayscale(1) contrast(0.95) brightness(1.03);
+}
+@media (prefers-color-scheme: dark) {
+  .leaflet-tile-pane {
+    filter: grayscale(1) invert(1) brightness(0.8) contrast(0.9);
+  }
+}
+
+/* Map buttons: floating, borderless, following the theme. */
+.leaflet-bar.leaflet-control-zoom {
+  border: 0;
+  border-radius: 9999px;
+  overflow: hidden;
+  box-shadow: var(--pp-shadow);
+}
+.leaflet-bar.leaflet-control-zoom a {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+  border: 0;
+  background: var(--pp-canvas);
+  color: var(--pp-fg);
+  font-size: 20px;
+}
+.leaflet-bar.leaflet-control-zoom a:first-child {
+  border-bottom: 1px solid var(--pp-line);
+}
+.leaflet-container .leaflet-control-attribution {
+  background: color-mix(in srgb, var(--pp-canvas) 80%, transparent);
+  color: var(--pp-muted);
+  border-radius: 6px 0 0 0;
+  font-size: 10px;
+}
+.leaflet-container .leaflet-control-attribution a {
+  color: var(--pp-fg);
 }
 
 /*
