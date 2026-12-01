@@ -357,6 +357,7 @@ describe('App', () => {
       expect(audio.play).toHaveBeenCalledWith('jeepney', {
         loop: true,
         crescendo: false,
+        notification: { title: 'Para po!', body: copy.alarm.body.test },
       })
       expect(vibration.start).toHaveBeenCalled()
       // No snooze on a test.
@@ -523,6 +524,7 @@ describe('App', () => {
       expect(audio.play).toHaveBeenLastCalledWith('jeepney', {
         loop: true,
         crescendo: true,
+        notification: { title: 'Para po!', body: copy.alarm.body.arrived },
       })
       expect(vibration.start).toHaveBeenCalled()
 
@@ -787,8 +789,19 @@ describe('App', () => {
       const webWakeLock = createFakeWakeLock()
       const nativeApi = {
         requestNotifications: vi.fn(async () => ({ granted: true })),
-        status: vi.fn(),
+        status: vi.fn(async () => ({
+          notificationsGranted: true,
+          batteryUnrestricted: true,
+          fullScreenIntentAllowed: true,
+          sdk: 35,
+          release: '15',
+          manufacturer: 'samsung',
+          model: 'SM-A556E',
+        })),
         openAppSettings: vi.fn(async () => {}),
+        startAlarm: vi.fn(async () => {}),
+        stopAlarm: vi.fn(async () => {}),
+        openFullScreenIntentSettings: vi.fn(async () => {}),
       }
       render(
         <App

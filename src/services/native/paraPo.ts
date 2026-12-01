@@ -13,10 +13,23 @@ export type NativeStatus = {
   model: string
 }
 
+export type NativeAlarmOptions = {
+  ringtone: string
+  title: string
+  body: string
+  /** Build up from 55% to full volume over 8 s. */
+  crescendo: boolean
+}
+
 export type ParaPoPlugin = {
   requestNotifications(): Promise<{ granted: boolean }>
+  /** Rings at alarm volume, vibrates, and wakes the screen over the lock screen. */
+  startAlarm(options: NativeAlarmOptions): Promise<void>
+  stopAlarm(): Promise<void>
   status(): Promise<NativeStatus>
   openAppSettings(): Promise<void>
+  /** Android 14+: the switch that lets the alarm wake the screen. */
+  openFullScreenIntentSettings(): Promise<void>
 }
 
 export const ParaPo = registerPlugin<ParaPoPlugin>('ParaPo')

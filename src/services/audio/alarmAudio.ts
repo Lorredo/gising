@@ -15,6 +15,8 @@ export type PlayOptions = {
   crescendo?: boolean
   /** Called when a non-looping play finishes on its own. */
   onEnded?: () => void
+  /** Shown by the Android app's alarm notification (ignored on the web). */
+  notification?: { title: string; body: string }
 }
 
 export type AlarmAudio = {

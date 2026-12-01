@@ -135,6 +135,14 @@ export const copy = {
     download: 'Download log',
     discard: 'Discard',
   },
+  native: {
+    notificationsOff:
+      "Notifications are off for Para Po, so the alarm can't show. Turn them on in Settings.",
+    fullScreenOff:
+      "Let Para Po wake your screen when it's time to get off: allow full-screen notifications.",
+    allow: 'Allow',
+    openSettings: 'Open settings',
+  },
   demo: {
     try: 'No ride right now? Try a demo ride',
     exit: 'Exit demo',

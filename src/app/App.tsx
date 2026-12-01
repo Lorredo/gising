@@ -16,6 +16,7 @@ import {
 } from '../components/map/MapView'
 import { DestinationSearch } from '../components/search/DestinationSearch'
 import { SimPanel } from '../components/sim/SimPanel'
+import { NativeSetupNotices } from '../components/native/NativeSetupNotices'
 import { InstallButton } from '../components/pwa/InstallButton'
 import { PwaNotices } from '../components/pwa/PwaNotices'
 import { LocationExplainer } from '../components/system/LocationExplainer'
@@ -31,6 +32,7 @@ import { TripNotices } from '../components/trip/TripNotices'
 import { TripPanel } from '../components/trip/TripPanel'
 import { copy } from '../content/copy'
 import { useAlarm } from '../features/alarm/useAlarm'
+import { useNativeStatus } from '../features/native/useNativeStatus'
 import { useGeolocationPermission } from '../features/location/useGeolocationPermission'
 import { useLocationTracking } from '../features/location/useLocationTracking'
 import {
@@ -55,6 +57,7 @@ import {
   type AlarmAudio,
   alarmAudio as defaultAlarmAudio,
 } from '../services/audio/alarmAudio'
+import { createNativeAlarm } from '../services/audio/nativeAlarm'
 import type { Place } from '../services/geocoding'
 import {
   type LocationSource,
@@ -102,6 +105,16 @@ function useOverlayInset(ref: RefObject<HTMLElement | null>): number {
 /** The public demo: a simulated ride down EDSA at 10× speed. */
 const DEMO_HREF = '/?sim=edsa&speed=10'
 
+/**
+ * The Android app rings through the native alarm (alarm volume, wakes the
+ * screen); the website uses Web Audio and the Vibration API.
+ */
+const nativeAlarm = isNative
+  ? createNativeAlarm(ParaPo, defaultAlarmAudio)
+  : null
+const platformAudio = nativeAlarm?.audio ?? defaultAlarmAudio
+const platformVibration = nativeAlarm?.vibration ?? defaultVibration
+
 type AppProps = {
   /** Injected in tests; defaults to real GPS, or a demo ride with ?sim. */
   locationSource?: LocationSource
@@ -119,8 +132,8 @@ type AppProps = {
 
 export default function App({
   locationSource,
-  audio = defaultAlarmAudio,
-  vibration = defaultVibration,
+  audio = platformAudio,
+  vibration = platformVibration,
   wakeLock: webWakeLock = defaultWakeLock,
   settingsStore,
   installPrompt = defaultInstallPrompt,
@@ -136,6 +149,7 @@ export default function App({
   const isSim = source.sim !== undefined
 
   const settings = useSettings(settingsStore)
+  const nativeStatus = useNativeStatus(nativeApi)
   const online = useOnlineStatus()
   const appUpdate = useAppUpdate()
   const { radiusM, ringtoneId } = settings
@@ -207,9 +221,15 @@ export default function App({
   const beginTrip = useCallback(() => {
     // Android 13+: the trip and alarm notifications need permission.
     void nativeApi?.requestNotifications().catch(() => {})
+    // A demo ride that already reached the end starts again from the top.
+    const sim = source.sim?.controller
+    if (sim) {
+      const { progressM, totalM } = sim.getState()
+      if (progressM >= totalM) sim.seek(0)
+    }
     trip.start()
     if (destination) recorder.begin(destination, radiusM)
-  }, [nativeApi, trip, recorder, destination, radiusM])
+  }, [nativeApi, source, trip, recorder, destination, radiusM])
   useEffect(() => {
     tripActiveRef.current = trip.isActive
   }, [trip.isActive])
@@ -374,6 +394,13 @@ export default function App({
           accuracyM={fix?.accuracyM ?? null}
           notice={
             <>
+              <NativeSetupNotices
+                status={nativeStatus}
+                onOpenFullScreenSettings={() =>
+                  void nativeApi?.openFullScreenIntentSettings()
+                }
+                onOpenAppSettings={() => void nativeApi?.openAppSettings()}
+              />
               <PwaNotices
                 online={online}
                 needRefresh={appUpdate.needRefresh}

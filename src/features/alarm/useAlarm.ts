@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { copy } from '../../content/copy'
 import type { AlarmAudio } from '../../services/audio/alarmAudio'
 import type { RingtoneId } from '../../services/audio/ringtones'
 import type { Vibration } from '../../services/vibration'
@@ -63,6 +64,10 @@ export function useAlarm({
       audio.play(ringtoneRef.current, {
         loop: true,
         crescendo: reason !== 'test',
+        notification: {
+          title: copy.alarm.title,
+          body: copy.alarm.body[reason],
+        },
       })
       vibration.start()
       setState({ status: 'ringing', reason })
