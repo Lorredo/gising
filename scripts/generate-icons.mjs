@@ -6,7 +6,7 @@
  *
  * Outputs are committed; re-run only when the logo changes.
  */
-import { mkdir } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import {
@@ -28,7 +28,14 @@ const DENSITIES = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 }
 const browser = await chromium.launch()
 const done = []
 try {
-  // --- Web (PWA) -----------------------------------------------------------
+  // --- Web -----------------------------------------------------------------
+  await writeFile(
+    path('public/favicon.svg'),
+    iconSvg({ background: 'rounded', scale: 1 })
+      .replace('<svg ', '<svg width="64" height="64" ')
+      .replace(/\n\s*/g, '') + '\n',
+  )
+  done.push('public/favicon.svg')
   await mkdir(path('public/icons'), { recursive: true })
   const web = [
     ['icon-192.png', 192, { background: 'rounded', scale: 1 }],
@@ -61,11 +68,11 @@ try {
       `${dir}/ic_launcher_round.png`,
     )
     // Adaptive foreground (Android 8+): 108dp canvas, only the middle 66dp is
-    // guaranteed visible, so the artwork is shrunk to fit. The yellow comes
-    // from @color/ic_launcher_background.
+    // guaranteed visible (a 33dp radius), so the artwork is shrunk to fit.
+    // The yellow comes from @color/ic_launcher_background.
     await renderSvg(
       browser,
-      iconSvg({ background: 'none', scale: 0.8 }),
+      iconSvg({ background: 'none', scale: 0.74 }),
       108 * k,
       `${dir}/ic_launcher_foreground.png`,
     )

@@ -24,6 +24,7 @@ This is the living plan for Para Po, a web-based destination alarm (PWA) for jee
 | M10 Para Po for Android (Capacitor)            | ✅ Done: Samsung field test pending |
 | M11 Android-first, minimalist redesign         | ✅ Done: Samsung field test pending |
 | M12 Protomaps map (MapLibre, self-hosted file) | ✅ Done: Samsung check pending      |
+| M13 Offline map in the app, new logo           | 🟡 In progress                      |
 
 ## Goals and constraints
 
@@ -293,6 +294,17 @@ The street map moves off OpenStreetMap's volunteer tile server onto a self-hoste
   - v1.2.0 APK on GitHub Releases, signed with the same key, so it installs over 1.1.0.
 - [ ] **Waiting on you:** install v1.2.0 on the Samsung; check the map is smooth to scroll and zoom, and that it loads on mobile data.
 
+### 🟡 M13: Offline map and a new logo
+
+The map works without data, and the logo matches the monochrome + amber design from M11.
+
+- [x] **L1 new logo, the "arrival ring":**
+  - your ride's line reaching the amber alert circle around your stop, ink on amber; chosen from four concepts;
+  - replaces the navy bell pin everywhere: launcher icons (fits Android's 66 dp safe circle), splash screens, the notification icon, the favicon, the web icons and the README;
+  - `scripts/icon-art.mjs` draws it, and `npm run icons` now writes `public/favicon.svg` too.
+- [ ] **O1 offline map:** the Mega Manila map file ships inside the APK and is read on the phone, so the map needs no data.
+- [ ] **O2 release:** README, v1.3.0 APK.
+
 ## Stretch features (after the MVP)
 
 - Saved favourite destinations (IndexedDB)
@@ -420,15 +432,12 @@ Run everything with: `npm run lint && npm run typecheck && npm run coverage && n
 
 ## Branding
 
-- **Colours:**
-  - Jeep Yellow `#FFB703`
-  - Deep Navy `#0B3C5D`
-  - Signal Red `#E63946` (alarm only)
-  - Route Teal `#2A9D8F`
-  - Warm Paper `#FAF7F2`
-  - Ink `#1F2933`
+- **Colours (since M11):** monochrome with one accent; the tokens are in `src/index.css`.
+  - Ink `#111111` and white, or `#F4F4F5` on `#161618` in dark mode
+  - Amber `#FFB703`, the accent: the alert circle, the stop pin, the logo
   - GPS Blue `#1A73E8` (the "you are here" dot only)
-- **Logo:** a navy map pin whose head is a bell, with sound-wave arcs, on a yellow rounded square.
+  - (Before M11: Deep Navy `#0B3C5D`, Signal Red, Route Teal and Warm Paper.)
+- **Logo (since M13):** the "arrival ring": an ink line (your ride) reaching an ink ring with a dot (the alert circle around your stop), on an amber rounded square. Before M13 it was a navy map pin with a bell and sound waves.
 - **Font:** Plus Jakarta Sans, bundled with the app so it works offline.
 - **Voice:** friendly and polite, English with light Filipino ("Para po!", "Ingat!").
 

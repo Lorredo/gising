@@ -1,21 +1,24 @@
 /**
- * The Para Po bell-pin artwork, shared by the web and Android icon scripts.
- * The artwork, on a 64×64 canvas. (public/favicon.svg uses the same paths.)
+ * The Para Po logo, the "arrival ring": your ride's line reaching the amber
+ * alert circle around your stop. Drawn on a 64×64 canvas; everything stays
+ * within about 26 units of the centre so circle masks don't clip it.
+ * (public/favicon.svg is written from this by `npm run icons`.)
  */
 export const YELLOW = '#FFB703'
-export const NAVY = '#0B3C5D'
+export const INK = '#111111' // --color-on-accent in src/index.css
 
-const PIN =
-  'M32 8c-9.9 0-18 8-18 17.8C14 39 32 56 32 56s18-17 18-30.2C50 16 41.9 8 32 8z'
-const BELL =
-  'M32 15.2c-1 0-1.8.8-1.8 1.8v.6c-3.7.8-6.2 4-6.2 7.8v4.3l-2 2.5v1.2h20v-1.2l-2-2.5v-4.3c0-3.8-2.5-7-6.2-7.8V17c0-1-.8-1.8-1.8-1.8z'
-const WAVES = 'M10.5 19.5q-4 6.5 0 13M53.5 19.5q4 6.5 0 13'
+const RING = { cx: 36, cy: 28, r: 14 }
+const ROUTE = `M15 48C18 38.5 25 31.5 ${RING.cx} ${RING.cy}`
 
-export const ARTWORK = `
-  <path d="${PIN}" fill="${NAVY}"/>
-  <path d="${BELL}" fill="${YELLOW}"/>
-  <circle cx="32" cy="35.6" r="2.2" fill="${YELLOW}"/>
-  <path d="${WAVES}" stroke="${NAVY}" stroke-width="3" stroke-linecap="round" fill="none"/>`
+/** The artwork in one colour (ink on the amber tile, white for Android). */
+function art(color, weight = 0) {
+  return `
+  <path d="${ROUTE}" stroke="${color}" stroke-width="${5.5 + weight}" stroke-linecap="round" fill="none"/>
+  <circle cx="${RING.cx}" cy="${RING.cy}" r="${RING.r}" stroke="${color}" stroke-width="${5 + weight}" fill="none"/>
+  <circle cx="${RING.cx}" cy="${RING.cy}" r="${5.5 + weight / 2}" fill="${color}"/>`
+}
+
+export const ARTWORK = art(INK)
 
 /**
  * @param {object} o
@@ -37,16 +40,11 @@ export function iconSvg({ background, scale }) {
 
 /**
  * Android status-bar icon: one flat colour on transparent (Android tints
- * it). The pin is white with the bell cut out.
+ * it), drawn a little bolder so it holds up at 24 dp.
  */
 export function notificationSvg() {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-    <defs><mask id="m"><rect width="64" height="64" fill="white"/>
-      <path d="${BELL}" fill="black"/><circle cx="32" cy="35.6" r="2.2" fill="black"/>
-    </mask></defs>
-    <g transform="translate(32 32) scale(1.15) translate(-32 -32)">
-      <path d="${PIN}" fill="white" mask="url(#m)"/>
-    </g>
+    <g transform="translate(32 32) scale(1.15) translate(-32 -32)">${art('white', 0.6)}</g>
   </svg>`
 }
 
