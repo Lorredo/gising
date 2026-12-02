@@ -24,7 +24,7 @@ This is the living plan for Para Po, a web-based destination alarm (PWA) for jee
 | M10 Para Po for Android (Capacitor)            | ✅ Done: Samsung field test pending |
 | M11 Android-first, minimalist redesign         | ✅ Done: Samsung field test pending |
 | M12 Protomaps map (MapLibre, self-hosted file) | ✅ Done: Samsung check pending      |
-| M13 Offline map in the app, new logo           | 🟡 In progress                      |
+| M13 Offline map in the app, new logo           | ✅ Done: Samsung check pending      |
 
 ## Goals and constraints
 
@@ -294,7 +294,7 @@ The street map moves off OpenStreetMap's volunteer tile server onto a self-hoste
   - v1.2.0 APK on GitHub Releases, signed with the same key, so it installs over 1.1.0.
 - [ ] **Waiting on you:** install v1.2.0 on the Samsung; check the map is smooth to scroll and zoom, and that it loads on mobile data.
 
-### 🟡 M13: Offline map and a new logo
+### ✅ M13: Offline map and a new logo
 
 The map works without data, and the logo matches the monochrome + amber design from M11.
 
@@ -308,7 +308,10 @@ The map works without data, and the logo matches the monochrome + amber design f
   - `AppMapSource` (`src/services/native/mapData.ts`, unit-tested) feeds those pieces to MapLibre; an APK built without the file streams from the website instead;
   - **Copy diagnostics** shows `Offline map: yes/no`;
   - checked on the emulator: a fresh install in airplane mode shows the whole region and street-level detail around Makati.
-- [ ] **O2 release:** README, v1.3.0 APK.
+- [x] **O2 release:**
+  - README: offline map, APK size, privacy, an engineering note on the range-request workaround;
+  - v1.3.0 APK (45 MB) on GitHub Releases, signed with the same key; on the emulator it installed over the published 1.2.0 and showed street detail offline in an area 1.2.0 had never loaded.
+- [ ] **Waiting on you:** install v1.3.0 on the Samsung; turn on airplane mode and check the map still shows streets, and that the new icon looks right on your home screen.
 
 ## Stretch features (after the MVP)
 
