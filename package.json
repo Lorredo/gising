@@ -19,7 +19,7 @@
     "media": "node scripts/capture-media.mjs",
     "tiles:extract": "node scripts/tiles/extract.mjs",
     "build:android": "tsc -b && vite build --mode android",
-    "android:sync": "npm run build:android && cap sync android",
+    "android:sync": "npm run build:android && node scripts/fetch-tiles.mjs --android && cap sync android",
     "android:apk": "npm run android:sync && cd android && JAVA_HOME='/Applications/Android Studio.app/Contents/jbr/Contents/Home' ./gradlew assembleDebug",
     "ringtones": "node scripts/render-ringtones.mjs",
     "android:release": "npm run android:sync && cd android && JAVA_HOME='/Applications/Android Studio.app/Contents/jbr/Contents/Home' ./gradlew assembleRelease"

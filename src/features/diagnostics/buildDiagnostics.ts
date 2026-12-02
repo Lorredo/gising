@@ -39,6 +39,7 @@ export function buildDiagnostics(d: DiagnosticsInput, now: number): string {
       `Notifications allowed: ${yesNo(d.native.notificationsGranted)}`,
       `Full-screen alarms allowed: ${yesNo(d.native.fullScreenIntentAllowed)}`,
       `Battery unrestricted: ${yesNo(d.native.batteryUnrestricted)}`,
+      `Offline map: ${yesNo(d.native.offlineMap)}`,
     )
   } else {
     lines.push(`Browser: ${d.userAgent}`)

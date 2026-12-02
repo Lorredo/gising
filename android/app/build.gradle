@@ -33,6 +33,12 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // The offline map (assets/map/, copied in by scripts/fetch-tiles.mjs) is
+    // read in pieces straight from the APK, which needs it stored uncompressed.
+    // Its tiles are already gzipped, so this costs almost nothing in size.
+    androidResources {
+        noCompress 'pmtiles'
+    }
     signingConfigs {
         release {
             if (keystoreProps['storeFile']) {

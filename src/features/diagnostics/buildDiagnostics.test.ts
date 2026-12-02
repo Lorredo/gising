@@ -11,6 +11,7 @@ const BASE: DiagnosticsInput = {
     notificationsGranted: true,
     batteryUnrestricted: false,
     fullScreenIntentAllowed: true,
+    offlineMap: true,
     sdk: 35,
     release: '15',
     manufacturer: 'samsung',
@@ -34,6 +35,7 @@ describe('buildDiagnostics', () => {
     expect(text).toContain('Device: samsung SM-A556E, Android 15 (SDK 35)')
     expect(text).toContain('Full-screen alarms allowed: yes')
     expect(text).toContain('Battery unrestricted: no')
+    expect(text).toContain('Offline map: yes')
     expect(text).toContain('Last GPS fix: 2 s ago, ±9 m')
     expect(text).toContain('Trip: active (approaching)')
   })

@@ -94,6 +94,8 @@ capacitor-cordova-android-plugins
 
 # Copied web assets
 app/src/main/assets/public
+# The offline map: ~40 MB, copied in from the pinned GitHub Release
+app/src/main/assets/map
 
 # Generated Config files
 app/src/main/assets/capacitor.config.json

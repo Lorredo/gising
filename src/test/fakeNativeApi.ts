@@ -5,6 +5,7 @@ export const ALL_GOOD_STATUS: NativeStatus = {
   notificationsGranted: true,
   batteryUnrestricted: true,
   fullScreenIntentAllowed: true,
+  offlineMap: true,
   sdk: 35,
   release: '15',
   manufacturer: 'samsung',

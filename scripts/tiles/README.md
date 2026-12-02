@@ -14,11 +14,12 @@ Para Po's street map is a [Protomaps](https://protomaps.com) vector-tile basemap
 
 1. `npm run build` (the website build) ends with [`scripts/fetch-tiles.mjs`](../fetch-tiles.mjs). It downloads the pinned file, checks its size and SHA-256, caches it in `node_modules/.cache/para-po-tiles/`, and copies it to `dist/tiles/`.
 2. Vercel serves it at `/tiles/mega-manila.pmtiles`. `vercel.json` adds CORS headers so the Android app (origin `https://localhost`) can read it.
-3. The Android app streams it from the website. It isn't put in the APK, because Capacitor's local server gets range requests wrong ([capacitor#8371](https://github.com/ionic-team/capacitor/issues/8371)).
+3. `npm run android:sync` runs `fetch-tiles.mjs --android`, which copies the same file into `android/app/src/main/assets/map/` (not in git). Gradle stores it uncompressed (`noCompress 'pmtiles'`), and the app reads it in place through [`MapDataPlugin.java`](../../android/app/src/main/java/io/github/lorredo/parapo/MapDataPlugin.java), so the map works offline. The WebView can't fetch it itself: Capacitor's local server gets range requests wrong ([capacitor#8371](https://github.com/ionic-team/capacitor/issues/8371)).
+4. An APK built without the file streams it from the website instead, like 1.2.0 did. **Copy diagnostics** says which (`Offline map: yes/no`). 1.2.0 apps still stream from the website, so keep `/tiles/` there.
 
 Fonts and map icons are small and live in `public/map/`, so they ship with both the website and the APK. They come from [protomaps/basemaps-assets](https://github.com/protomaps/basemaps-assets) at commit `028c18f`: Noto Sans (OFL, `fonts/OFL.txt`), Latin ranges only, and the `grayscale` and `black` sprites (MIT, from tangrams/icons).
 
-Set `PARA_PO_SKIP_TILES=1` to build without the map file. CI and the end-to-end tests do this, since the tests block map requests anyway.
+Set `PARA_PO_SKIP_TILES=1` to build without the map file. The website build in CI and the end-to-end tests do this, since the tests block map requests anyway.
 
 ## Refreshing the map
 
@@ -41,7 +42,7 @@ Protomaps publishes a planet build every day and keeps about a week of them.
      --prerelease --latest=false --title "Map data <YYYY-MM-DD> (Mega Manila)"
    ```
 
-4. Update `map-data.json` with the new `release`, `url`, `sha256` (`shasum -a 256 mega-manila.pmtiles`), `bytes` and `source`, then push. The next deploy serves the new file at the same path. The map library notices the changed ETag, so installed apps pick it up without an update.
+4. Update `map-data.json` with the new `release`, `url`, `sha256` (`shasum -a 256 mega-manila.pmtiles`), `bytes` and `source`, then push. The next deploy serves the new file at the same path (the map library notices the changed ETag). The app has its copy built in, so it gets the new map with the next APK release.
 
 To change the area, change `--bbox` and update `MAP_COVERAGE` in `src/config/map.ts` too. A unit test keeps the two in sync.
 

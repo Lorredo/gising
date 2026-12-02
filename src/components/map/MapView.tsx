@@ -6,7 +6,7 @@ import {
   Marker,
   addProtocol,
 } from 'maplibre-gl'
-import { Protocol } from 'pmtiles'
+import { PMTiles, Protocol } from 'pmtiles'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   DEFAULT_CENTER,
@@ -26,6 +26,11 @@ import {
 } from '../../lib/geo/circle'
 import { offsetM } from '../../lib/geo/distance'
 import type { LatLng } from '../../lib/geo/types'
+import {
+  AppMapSource,
+  MapData,
+  OFFLINE_MAP_KEY,
+} from '../../services/native/mapData'
 import { appMode } from '../../services/platform'
 import type { LocationFix } from '../../services/location/types'
 import { createPinElement, createUserDotElement } from './destinationIcon'
@@ -83,15 +88,21 @@ const EDGE_PX = 16
 let protocolAdded = false
 function ensurePmtilesProtocol() {
   if (protocolAdded) return
-  addProtocol('pmtiles', new Protocol().tile)
+  const protocol = new Protocol()
+  if (appMode === 'app') {
+    protocol.add(new PMTiles(new AppMapSource(MapData, mapDataUrl(false))))
+  }
+  addProtocol('pmtiles', protocol.tile)
   protocolAdded = true
 }
 
 /**
- * The website reads its own copy of the map file; the app (and local dev)
- * read the website's. See scripts/tiles/README.md.
+ * The app reads the map file built into the APK, so it works offline. The
+ * website reads its own copy; local dev reads the website's. See
+ * scripts/tiles/README.md.
  */
-const TILES_URL = mapDataUrl(appMode === 'preview' && import.meta.env.PROD)
+const TILES_URL =
+  appMode === 'app' ? OFFLINE_MAP_KEY : mapDataUrl(import.meta.env.PROD)
 
 const assetsUrl = () =>
   new URL(`${import.meta.env.BASE_URL}map/`, window.location.href).href

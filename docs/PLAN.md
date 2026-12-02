@@ -302,7 +302,12 @@ The map works without data, and the logo matches the monochrome + amber design f
   - your ride's line reaching the amber alert circle around your stop, ink on amber; chosen from four concepts;
   - replaces the navy bell pin everywhere: launcher icons (fits Android's 66 dp safe circle), splash screens, the notification icon, the favicon, the web icons and the README;
   - `scripts/icon-art.mjs` draws it, and `npm run icons` now writes `public/favicon.svg` too.
-- [ ] **O1 offline map:** the Mega Manila map file ships inside the APK and is read on the phone, so the map needs no data.
+- [x] **O1 offline map:**
+  - `npm run android:sync` copies the pinned Mega Manila map file into the APK's assets (not in git), stored uncompressed; the APK grows from 5 MB to about 45 MB;
+  - `MapDataPlugin.java` reads pieces of it in place (offset and length in, base64 out) on its own threads, so map reads never hold up the alarm calls;
+  - `AppMapSource` (`src/services/native/mapData.ts`, unit-tested) feeds those pieces to MapLibre; an APK built without the file streams from the website instead;
+  - **Copy diagnostics** shows `Offline map: yes/no`;
+  - checked on the emulator: a fresh install in airplane mode shows the whole region and street-level detail around Makati.
 - [ ] **O2 release:** README, v1.3.0 APK.
 
 ## Stretch features (after the MVP)
@@ -396,6 +401,8 @@ Choices made during the build, and why.
 | M12  | Zoom numbers one lower than with Leaflet                                                  | MapLibre's 512 px tiles show the same scale at one zoom level lower, so 12/5/17 became 11/4/16.                                                                                                                                                                                     |
 | M12  | Show the map credit even without map data                                                 | MapLibre only shows a source's credit once it loads, so offline there would be none. OpenStreetMap's licence wants it whenever the map is on screen.                                                                                                                                |
 | M12  | Re-frame a just-picked stop when the map changes size                                     | Found on the emulator: the map framed the stop while the keyboard was still open, then grew when it closed, leaving the stop under the search bar.                                                                                                                                  |
+| M13  | Put the map file in the APK, read through our own native plugin                           | Offline is what commuters need (tunnels, no load). The WebView can't fetch it from the APK because of capacitor#8371, but a plugin reading in place has no such problem. A 45 MB APK is fine for a sideloaded download; a map refresh now ships with an app release.                |
+| M13  | Keep serving the map file from the website                                                | The web preview reads it, and 1.2.0 apps stream from it.                                                                                                                                                                                                                            |
 
 ## Risks and mitigations
 

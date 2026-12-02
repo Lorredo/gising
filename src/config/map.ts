@@ -13,9 +13,10 @@ export const FRAME_MAX_ZOOM = 16
 
 /**
  * The street map: a Protomaps vector-tile file (PMTiles) cut to Mega Manila
- * (NCR, Bulacan, Rizal, Cavite, Laguna) at zoom 0–14. The website serves it
- * at /tiles/; the Android app streams it from the website. How it's made and
- * refreshed: scripts/tiles/README.md (the pinned copy: map-data.json).
+ * (NCR, Bulacan, Rizal, Cavite, Laguna) at zoom 0–14. The Android app has it
+ * built in (offline, since 1.3.0); the website serves it at /tiles/, which
+ * 1.2.0 apps still stream from. How it's made and refreshed:
+ * scripts/tiles/README.md (the pinned copy: map-data.json).
  */
 export const MAP_DATA_FILE = 'mega-manila.pmtiles'
 export const MAP_DATA_HOST = 'https://para-po-alpha.vercel.app'

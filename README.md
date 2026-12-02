@@ -67,7 +67,7 @@ Doze off, get lost in your phone, or ride a route you don't know, and you miss t
 
 Free, not on Google Play.
 
-1. On your Android phone (Android 7 or newer), open the [latest release](https://github.com/Lorredo/para-po/releases/latest) and download `para-po-<version>.apk`.
+1. On your Android phone (Android 7 or newer), open the [latest release](https://github.com/Lorredo/para-po/releases/latest) and download `para-po-<version>.apk` (about 45 MB, most of it the offline map).
 2. Open it. If asked, allow your browser or Files app to "install unknown apps".
 3. On the first trip, allow **location** and **notifications**.
 4. In **Settings › Phone setup**, tap **Fix** on anything not ticked: full-screen alarms (so the alarm can wake the screen) and unrestricted battery. On Samsung, also keep Para Po out of _Sleeping apps_.
@@ -103,7 +103,7 @@ The app is a React app wrapped with [Capacitor](https://capacitorjs.com/). Only 
 - **The alarm:** about 200 lines of Java (`ParaPoPlugin`): `MediaPlayer` with alarm audio (`USAGE_ALARM`, so it rings on silent), an 8-second crescendo, vibration, and a full-screen notification that wakes the screen and shows Para Po over the lock screen.
 - **Permission checks**, and the Android back button.
 
-**The map** is a [Protomaps](https://protomaps.com) vector basemap: OpenStreetMap data for Mega Manila packed into one 38 MB [PMTiles](https://docs.protomaps.com/pmtiles/) file. There's no tile server. [MapLibre GL JS](https://maplibre.org/) reads just the pieces it needs from the file with HTTP range requests. The website serves the file, and the app streams it from there. `scripts/tiles/extract.mjs` cuts the area out of Protomaps' daily planet build and checks the result tile by tile ([how to refresh it](scripts/tiles/README.md)).
+**The map** is a [Protomaps](https://protomaps.com) vector basemap: OpenStreetMap data for Mega Manila packed into one 38 MB [PMTiles](https://docs.protomaps.com/pmtiles/) file. There's no tile server. [MapLibre GL JS](https://maplibre.org/) reads just the pieces it needs from the file with HTTP range requests. The app carries the file inside the APK, so the map works with no signal; the website serves its own copy. `scripts/tiles/extract.mjs` cuts the area out of Protomaps' daily planet build and checks the result tile by tile ([how to refresh it](scripts/tiles/README.md)).
 
 **Deciding when to ring** is a pure function (`src/lib/geo/geofence.ts`) that takes each GPS reading and returns a new state, plus an event when it's time:
 
@@ -125,7 +125,7 @@ A sweep of 48 combinations (speed × reading gap × radius) checks it **never st
 | **Not on Google Play** (yet; it costs $25 one-time).                                                                         | A signed APK on GitHub Releases. Updates are signed with the same key, so they install over the old version.                                            |
 | **GPS is rough** in city canyons, covered stations and tunnels.                                                              | Unreliable readings are ignored; lost-signal and 30 s watchdog warnings; tracking continues through dropouts.                                           |
 | **Apps can't set the volume** the alarm plays at.                                                                            | It plays on the alarm stream (the volume your clock alarm uses), and **Test alarm** lets you check it before a ride.                                    |
-| **The street map covers Mega Manila only** (NCR, Bulacan, Rizal, Cavite, Laguna), and needs internet.                        | Outside it the map is blank and the card says so; the stop, circle and alarm still work. The trip itself (GPS and the alarm) works offline.             |
+| **The street map covers Mega Manila only** (NCR, Bulacan, Rizal, Cavite, Laguna).                                            | Inside it the map works offline; outside it the map is blank and the card says so. The stop, circle and alarm work anywhere.                            |
 | **Place search is limited** to what OpenStreetMap knows (many jeepney stops aren't mapped).                                  | Tap the map instead. "Ayala MRT"-style queries are rewritten to "ayala station", because the raw query matches the rail line.                           |
 
 ## Android app vs browser preview
@@ -155,6 +155,7 @@ Things found and fixed by testing; each is in the [decisions log](docs/PLAN.md#d
 - **A stale warning after allowing notifications.** The system permission dialog doesn't send the app to the background, so the "re-check when visible" logic never ran. Para Po now re-checks right after the dialog. Found on the emulator.
 - **The map flew back to where the ride started** when the card changed height at the end of a trip, re-applying an old "centre here" request. Re-framing for layout changes now only applies to a request made moments ago.
 - **No map credit offline.** MapLibre only shows a map source's credit after the source loads, so with no signal the OpenStreetMap credit would vanish. It's now always shown.
+- **The WebView couldn't read a map file inside the APK.** Capacitor's local server answers a range request with the rest of the file ([capacitor#8371](https://github.com/ionic-team/capacitor/issues/8371)), which breaks a 38 MB map read in pieces. A small native plugin reads the pieces instead: offset and length in, bytes out. The file is stored uncompressed in the APK, so it's read in place and never unpacked.
 - **Picking a search result hid the stop under the search bar.** The map framed the stop while the keyboard was still open, then grew when it closed. A just-picked stop is now re-framed when the map changes size. Found on the emulator.
 - **Screen-off testing without travelling.** In the app, the demo ride also runs the location foreground service, so the whole locked-screen path (tracking, ringing, waking) can be tested on an emulator with `adb`.
 - **A config typo silently blocked a deploy.** A unit test now validates `vercel.json` the way Vercel does.
@@ -197,7 +198,7 @@ npm run icons            # re-render the icons and splash screens
 
 ## Privacy
 
-There's no backend. Your location stays on your phone and is never uploaded. Search text goes to OpenStreetMap's Nominatim service. The map is read from Para Po's own website (a Protomaps file), not a third-party tile server. The optional ride log stays on your phone until you choose to download it. **Copy diagnostics** (for bug reports) contains no location.
+There's no backend. Your location stays on your phone and is never uploaded. Search text goes to OpenStreetMap's Nominatim service. The app has the map built in, so looking at it sends nothing anywhere; the website reads its copy from its own server, not a third-party tile server. The optional ride log stays on your phone until you choose to download it. **Copy diagnostics** (for bug reports) contains no location.
 
 ## Built with
 

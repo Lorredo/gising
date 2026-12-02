@@ -7,6 +7,8 @@ export type NativeStatus = {
   batteryUnrestricted: boolean
   /** Android 14+: may show the alarm full screen over the lock screen. */
   fullScreenIntentAllowed: boolean
+  /** The APK has the street map built in (see MapDataPlugin.java). */
+  offlineMap: boolean
   sdk: number
   release: string
   manufacturer: string

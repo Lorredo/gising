@@ -7,6 +7,7 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.AssetFileDescriptor;
 import android.media.AudioAttributes;
 import android.media.MediaPlayer;
 import android.net.Uri;
@@ -30,6 +31,8 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
+
+import java.io.IOException;
 
 /**
  * Para Po's own native bits: notification permission (Android 13+), a status
@@ -102,6 +105,14 @@ public class ParaPoPlugin extends Plugin {
             fullScreen = notifications != null && notifications.canUseFullScreenIntent();
         }
         result.put("fullScreenIntentAllowed", fullScreen);
+
+        boolean offlineMap;
+        try (AssetFileDescriptor map = context.getAssets().openFd(MapDataPlugin.ASSET)) {
+            offlineMap = true;
+        } catch (IOException e) {
+            offlineMap = false;
+        }
+        result.put("offlineMap", offlineMap);
 
         result.put("sdk", Build.VERSION.SDK_INT);
         result.put("release", Build.VERSION.RELEASE);
