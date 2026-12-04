@@ -12,13 +12,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Lorredo/para-po/releases/latest"><strong>Download for Android (APK)</strong></a> ·
-  <a href="https://para-po-alpha.vercel.app/"><strong>Try it in your browser</strong></a> (a preview that plays a demo ride) ·
+  <a href="https://github.com/Lorredo/gising/releases/latest"><strong>Download for Android (APK)</strong></a> ·
+  <a href="https://gising.vercel.app/"><strong>Try it in your browser</strong></a> (a preview that plays a demo ride) ·
   <a href="docs/PLAN.md">Build plan &amp; decisions</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Lorredo/para-po/actions/workflows/ci.yml"><img src="https://github.com/Lorredo/para-po/actions/workflows/ci.yml/badge.svg" alt="CI status" /></a>
+  <a href="https://github.com/Lorredo/gising/actions/workflows/ci.yml"><img src="https://github.com/Lorredo/gising/actions/workflows/ci.yml/badge.svg" alt="CI status" /></a>
 </p>
 
 ---
@@ -69,14 +69,14 @@ Until version 1.4.0 it was called **Para Po**, after what you call out to a jeep
 
 Free, not on Google Play.
 
-1. On your Android phone (Android 7 or newer), open the [latest release](https://github.com/Lorredo/para-po/releases/latest) and download `gising-<version>.apk` (about 45 MB, most of it the offline map).
+1. On your Android phone (Android 7 or newer), open the [latest release](https://github.com/Lorredo/gising/releases/latest) and download `gising-<version>.apk` (about 45 MB, most of it the offline map).
 2. Open it. If asked, allow your browser or Files app to "install unknown apps".
 3. On the first trip, allow **location** and **notifications**.
 4. In **Settings › Phone setup**, tap **Fix** on anything not ticked: full-screen alarms (so the alarm can wake the screen) and unrestricted battery. On Samsung, also keep Gising out of _Sleeping apps_.
 
 Lock your phone during the ride if you like. Don't swipe Gising away from your recent apps until your stop: that stops it, like any app. It can't work with the phone switched off.
 
-**The browser preview** at [para-po-alpha.vercel.app](https://para-po-alpha.vercel.app/) is the same app, playing the demo ride, so you can try it without installing anything. It can't track real trips: browsers pause pages when the screen locks, which is exactly what an alarm can't afford.
+**The browser preview** at [gising.vercel.app](https://gising.vercel.app/) is the same app, playing the demo ride, so you can try it without installing anything. It can't track real trips: browsers pause pages when the screen locks, which is exactly what an alarm can't afford.
 
 ## Design
 

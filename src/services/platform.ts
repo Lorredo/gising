@@ -12,4 +12,4 @@ export const isNative = Capacitor.isNativePlatform()
 export const appMode: AppMode = isNative ? 'app' : 'preview'
 
 /** Where the preview sends people to get the real app. */
-export const APK_URL = 'https://github.com/Lorredo/para-po/releases/latest'
+export const APK_URL = 'https://github.com/Lorredo/gising/releases/latest'

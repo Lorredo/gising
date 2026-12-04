@@ -12,7 +12,7 @@ describe('map data config', () => {
   it('the website reads its own copy; the app reads the website’s', () => {
     expect(mapDataUrl(true)).toBe('/tiles/mega-manila.pmtiles')
     expect(mapDataUrl(false)).toBe(
-      'https://para-po-alpha.vercel.app/tiles/mega-manila.pmtiles',
+      'https://gising.vercel.app/tiles/mega-manila.pmtiles',
     )
   })
 

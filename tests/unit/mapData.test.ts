@@ -17,7 +17,7 @@ const mapData = JSON.parse(
 describe('map data manifest', () => {
   it('points at the file on this repo’s map-data release', () => {
     expect(mapData.url).toBe(
-      `https://github.com/Lorredo/para-po/releases/download/${mapData.release}/${mapData.file}`,
+      `https://github.com/Lorredo/gising/releases/download/${mapData.release}/${mapData.file}`,
     )
     expect(mapData.sha256).toMatch(/^[0-9a-f]{64}$/)
   })

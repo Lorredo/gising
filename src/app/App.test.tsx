@@ -886,7 +886,7 @@ describe('App', () => {
         screen.getByRole('link', { name: copy.preview.getApp }),
       ).toHaveAttribute(
         'href',
-        'https://github.com/Lorredo/para-po/releases/latest',
+        'https://github.com/Lorredo/gising/releases/latest',
       )
     })
 

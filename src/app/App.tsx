@@ -63,7 +63,7 @@ import {
 const USER_FOCUS_RADIUS_M = 300
 /** The demo: a simulated ride down EDSA at 10× speed. */
 const DEMO_HREF = '/?sim=edsa&speed=10'
-const SOURCE_URL = 'https://github.com/Lorredo/para-po'
+const SOURCE_URL = 'https://github.com/Lorredo/gising'
 
 /** How far the floating UI at the top reaches down the map. */
 function useTopInset(ref: RefObject<HTMLElement | null>): number {

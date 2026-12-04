@@ -325,6 +325,10 @@ The map works without data, and the logo matches the monochrome + amber design f
   - new screenshots from the emulator (On the way, the alarm waking a locked phone, Settings in light and dark) and a new demo GIF;
   - version 1.4.0; 395 unit tests and 18 e2e tests pass.
 - [x] **R2 release:** v1.4.0 (`gising-1.4.0.apk`) on GitHub Releases, signed with the same key; the portfolio entry now says Gising.
+- [x] **R3 new addresses:**
+  - the GitHub repo is now `Lorredo/gising` (old links, clones and release downloads redirect);
+  - the website is now `gising.vercel.app` (Vercel project renamed to `gising`);
+  - `para-po-alpha.vercel.app` stays on the project and serves the same site, because 1.2.0 apps stream the map from it; links in the app, README and portfolio point at the new addresses.
 
 ## Stretch features (after the MVP)
 
@@ -421,6 +425,7 @@ Choices made during the build, and why.
 | M13  | Keep serving the map file from the website                                                | The web preview reads it, and 1.2.0 apps stream from it.                                                                                                                                                                                                                            |
 | M14  | Rename to Gising, keep the package ID and storage keys                                    | A new package ID would make 1.4.0 a separate app with none of the user's settings. Users never see the ID.                                                                                                                                                                          |
 | M14  | The alarm says "Gising!" instead of "Para po!"                                            | It's the app's name and exactly what the alarm is for.                                                                                                                                                                                                                              |
+| M14  | New repo and website addresses, but keep `para-po-alpha.vercel.app` as a second domain    | GitHub redirects the old repo URL by itself; Vercel doesn't, and 1.2.0 apps fetch the map from the old address with range requests, so it keeps serving the site instead of redirecting.                                                                                            |
 
 ## Risks and mitigations
 

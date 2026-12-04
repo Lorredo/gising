@@ -9,7 +9,7 @@ import {
 const FILE = new Uint8Array([
   0x50, 0x4d, 0x54, 0x69, 0x6c, 0x65, 0x73, 3, 0, 255,
 ])
-const URL = 'https://para-po-alpha.vercel.app/tiles/mega-manila.pmtiles'
+const URL = 'https://gising.vercel.app/tiles/mega-manila.pmtiles'
 
 const toBase64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes))
 

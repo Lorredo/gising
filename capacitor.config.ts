@@ -16,7 +16,7 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   // OpenStreetMap's tile and Nominatim policies ask apps to identify
   // themselves. Inside the app the Referer is just "https://localhost".
-  appendUserAgent: `Gising/${version} (+https://github.com/Lorredo/para-po)`,
+  appendUserAgent: `Gising/${version} (+https://github.com/Lorredo/gising)`,
   backgroundColor: '#0B3C5D',
   android: {
     // Required by @capacitor-community/background-geolocation: without it,
