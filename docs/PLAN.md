@@ -25,7 +25,7 @@ This is the living plan for Gising (called Para Po until M14), a web-based desti
 | M11 Android-first, minimalist redesign         | ✅ Done: Samsung field test pending |
 | M12 Protomaps map (MapLibre, self-hosted file) | ✅ Done: Samsung check pending      |
 | M13 Offline map in the app, new logo           | ✅ Done: Samsung check pending      |
-| M14 Renamed to Gising                          | ✅ Done: release pending            |
+| M14 Renamed to Gising                          | ✅ Done                             |
 
 ## Goals and constraints
 
@@ -324,7 +324,7 @@ The map works without data, and the logo matches the monochrome + amber design f
   - the repo and the website URL stay as they are for now: 1.2.0 apps stream the map from `para-po-alpha.vercel.app`;
   - new screenshots from the emulator (On the way, the alarm waking a locked phone, Settings in light and dark) and a new demo GIF;
   - version 1.4.0; 395 unit tests and 18 e2e tests pass.
-- [ ] **Waiting on you:** say "release it" to publish v1.4.0 (`gising-1.4.0.apk`), then update the portfolio entry.
+- [x] **R2 release:** v1.4.0 (`gising-1.4.0.apk`) on GitHub Releases, signed with the same key; the portfolio entry now says Gising.
 
 ## Stretch features (after the MVP)
 
