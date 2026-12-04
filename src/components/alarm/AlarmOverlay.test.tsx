@@ -14,7 +14,7 @@ describe('AlarmOverlay', () => {
         onSnooze={() => {}}
       />,
     )
-    const dialog = screen.getByRole('alertdialog', { name: 'Para po!' })
+    const dialog = screen.getByRole('alertdialog', { name: 'Gising!' })
     expect(dialog).toHaveAccessibleDescription("You're near your stop.")
     expect(screen.getByText('Ayala · 240 m away')).toBeInTheDocument()
   })

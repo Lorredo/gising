@@ -17,7 +17,7 @@ export type StatusInput = {
   /** The Android app's permission state; null in the preview or until known. */
   native: NativeStatus | null
   /**
-   * Para Po has asked for its permissions (at the first trip). Before that,
+   * Gising has asked for its permissions (at the first trip). Before that,
    * "notifications are off" is expected, not a problem.
    */
   permissionsAsked: boolean

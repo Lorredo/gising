@@ -1,5 +1,5 @@
 /**
- * The Para Po logo, the "arrival ring": your ride's line reaching the amber
+ * The Gising logo, the "arrival ring": your ride's line reaching the amber
  * alert circle around your stop. Drawn on a 64×64 canvas; everything stays
  * within about 26 units of the centre so circle masks don't clip it.
  * (public/favicon.svg is written from this by `npm run icons`.)

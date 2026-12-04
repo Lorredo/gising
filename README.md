@@ -2,7 +2,7 @@
   <img src="public/icons/icon-192.png" alt="" width="96" height="96" />
 </p>
 
-<h1 align="center">Para Po</h1>
+<h1 align="center">Gising</h1>
 
 <p align="center"><strong>Your stop, never missed.</strong></p>
 
@@ -25,9 +25,11 @@
 
 ## The name
 
-In a jeepney there is no bell and no button. When you want to get off, you call out to the driver: **"Para po!"**, which means _"Stop here, please!"_ The "po" makes it polite.
+**Gising** is Filipino for _"Wake up!"_ It's what a seatmate says when you've dozed off on the bus and your stop is coming up.
 
-Doze off, get lost in your phone, or ride a route you don't know, and you miss the moment to say it. Para Po says it for you: pick your stop, start the trip, put your phone away, and it rings when you're close.
+Doze off, get lost in your phone, or ride a route you don't know, and you miss your stop. Gising is that seatmate: pick your stop, start the trip, put your phone away, and it wakes you when you're close.
+
+Until version 1.4.0 it was called **Para Po**, after what you call out to a jeepney driver when you want to get off: _"Para po!"_ ("Stop here, please!").
 
 ## Screenshots
 
@@ -39,7 +41,7 @@ Doze off, get lost in your phone, or ride a route you don't know, and you miss t
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/4-on-the-way.png" alt="A demo ride in progress: the blue dot nearing the amber stop at Ayala, 450 m to go, 'Watching. You can lock your phone', and an End trip button" width="200" /><br />On the way</td>
-    <td align="center"><img src="docs/screenshots/5-para-po.png" alt="The full-screen amber alarm after waking a locked phone: Para po! You're near your stop. Ayala, 260 m away" width="200" /><br />Para po! (woke a locked phone)</td>
+    <td align="center"><img src="docs/screenshots/5-gising.png" alt="The full-screen amber alarm after waking a locked phone: Gising! You're near your stop. Ayala, 260 m away" width="200" /><br />Gising! (woke a locked phone)</td>
     <td align="center"><img src="docs/screenshots/6-settings.png" alt="Settings: alarm sound list, Test alarm, alert distance slider, and phone setup with notifications, full-screen alarm and battery all on" width="200" /><br />Settings</td>
   </tr>
   <tr>
@@ -50,14 +52,14 @@ Doze off, get lost in your phone, or ride a route you don't know, and you miss t
 </table>
 
 <p align="center">
-  <img src="docs/demo.gif" alt="The browser preview: the stop is set to Ayala, the trip starts, the map follows the demo rider down EDSA, and the amber 'Para po!' alarm appears near Ayala." width="280" /><br />
+  <img src="docs/demo.gif" alt="The browser preview: the stop is set to Ayala, the trip starts, the map follows the demo rider down EDSA, and the amber 'Gising!' alarm appears near Ayala." width="280" /><br />
   <em>The browser preview playing the demo ride.</em>
 </p>
 
 ## What it does
 
 - **Set your stop** by searching ("Cubao", "Ayala MRT") or tapping the map, then pick how early to be warned: 300 m, 500 m or 1 km (any distance from 100 m to 2 km in Settings).
-- **Start the trip and lock your phone.** Para Po keeps tracking in the background, as a location foreground service.
+- **Start the trip and lock your phone.** Gising keeps tracking in the background, as a location foreground service.
 - **It rings by itself** when you're close: at alarm volume, even on silent, with vibration. It wakes the screen and shows a full-screen alarm you can hit with a thumb in a moving jeepney: **I'm getting off** or **Snooze 1 min**.
 - **It's honest when it's unsure:** if a fast train skipped past between GPS readings, it says _"You may have just passed your stop"_.
 - **Checks its own setup:** if notifications, full-screen alarms or battery settings would stop it ringing, it says so, with a button straight to the right Android setting.
@@ -67,12 +69,12 @@ Doze off, get lost in your phone, or ride a route you don't know, and you miss t
 
 Free, not on Google Play.
 
-1. On your Android phone (Android 7 or newer), open the [latest release](https://github.com/Lorredo/para-po/releases/latest) and download `para-po-<version>.apk` (about 45 MB, most of it the offline map).
+1. On your Android phone (Android 7 or newer), open the [latest release](https://github.com/Lorredo/para-po/releases/latest) and download `gising-<version>.apk` (about 45 MB, most of it the offline map).
 2. Open it. If asked, allow your browser or Files app to "install unknown apps".
 3. On the first trip, allow **location** and **notifications**.
-4. In **Settings › Phone setup**, tap **Fix** on anything not ticked: full-screen alarms (so the alarm can wake the screen) and unrestricted battery. On Samsung, also keep Para Po out of _Sleeping apps_.
+4. In **Settings › Phone setup**, tap **Fix** on anything not ticked: full-screen alarms (so the alarm can wake the screen) and unrestricted battery. On Samsung, also keep Gising out of _Sleeping apps_.
 
-Lock your phone during the ride if you like. Don't swipe Para Po away from your recent apps until your stop: that stops it, like any app. It can't work with the phone switched off.
+Lock your phone during the ride if you like. Don't swipe Gising away from your recent apps until your stop: that stops it, like any app. It can't work with the phone switched off.
 
 **The browser preview** at [para-po-alpha.vercel.app](https://para-po-alpha.vercel.app/) is the same app, playing the demo ride, so you can try it without installing anything. It can't track real trips: browsers pause pages when the screen locks, which is exactly what an alarm can't afford.
 
@@ -99,8 +101,8 @@ flowchart LR
 
 The app is a React app wrapped with [Capacitor](https://capacitorjs.com/). Only three things are native:
 
-- **Background location:** a foreground service with a persistent "Para Po is watching for your stop" notification ([`@capacitor-community/background-geolocation`](https://github.com/capacitor-community/background-geolocation)).
-- **The alarm:** about 200 lines of Java (`ParaPoPlugin`): `MediaPlayer` with alarm audio (`USAGE_ALARM`, so it rings on silent), an 8-second crescendo, vibration, and a full-screen notification that wakes the screen and shows Para Po over the lock screen.
+- **Background location:** a foreground service with a persistent "Gising is watching for your stop" notification ([`@capacitor-community/background-geolocation`](https://github.com/capacitor-community/background-geolocation)).
+- **The alarm:** about 200 lines of Java (`ParaPoPlugin`): `MediaPlayer` with alarm audio (`USAGE_ALARM`, so it rings on silent), an 8-second crescendo, vibration, and a full-screen notification that wakes the screen and shows Gising over the lock screen.
 - **Permission checks**, and the Android back button.
 
 **The map** is a [Protomaps](https://protomaps.com) vector basemap: OpenStreetMap data for Mega Manila packed into one 38 MB [PMTiles](https://docs.protomaps.com/pmtiles/) file. There's no tile server. [MapLibre GL JS](https://maplibre.org/) reads just the pieces it needs from the file with HTTP range requests. The app carries the file inside the APK, so the map works with no signal; the website serves its own copy. `scripts/tiles/extract.mjs` cuts the area out of Protomaps' daily planet build and checks the result tile by tile ([how to refresh it](scripts/tiles/README.md)).
@@ -118,7 +120,7 @@ A sweep of 48 combinations (speed × reading gap × radius) checks it **never st
 
 ## Limitations and trade-offs
 
-| Limitation                                                                                                                   | What Para Po does                                                                                                                                       |
+| Limitation                                                                                                                   | What Gising does                                                                                                                                        |
 | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Android can still stop it:** swiping it away, force-stopping it, or aggressive battery savers (Samsung's "Sleeping apps"). | The first-trip sheet says not to swipe it away; Settings › Phone setup checks battery and permission state, with buttons to the right Android settings. |
 | **No iPhone app.** iOS needs Apple's $99/year developer program, and a web app can't run with the screen locked.             | The browser preview works on iPhone, as a demo.                                                                                                         |
@@ -140,7 +142,7 @@ A sweep of 48 combinations (speed × reading gap × radius) checks it **never st
 
 Both are built from one codebase. Location sits behind a `LocationProvider` interface (the Android foreground service, or the demo ride), and the alarm behind an `AlarmAudio` interface (the native alarm, or Web Audio). The "when to ring" logic and every screen are shared.
 
-Para Po started as an installable web app (PWA). It became Android-first because an alarm that only works with the screen on isn't much of an alarm. The website now ships a service worker that removes itself, so phones that installed the old PWA load the current preview instead of a stale cached copy.
+Gising (then called Para Po) started as an installable web app (PWA). It became Android-first because an alarm that only works with the screen on isn't much of an alarm. The website now ships a service worker that removes itself, so phones that installed the old PWA load the current preview instead of a stale cached copy.
 
 ## Engineering notes
 
@@ -152,7 +154,7 @@ Things found and fixed by testing; each is in the [decisions log](docs/PLAN.md#d
 - **"Ayala MRT" found the wrong place.** Real search results matched the rail line near TriNoma; commuter shorthand is now rewritten.
 - **Android silently refused to wake the screen.** The alarm notification was auto-grouped with the trip notification, which marked it `SILENT`, and Android won't launch a full-screen intent for a silent notification. Found by reading `dumpsys notification` on an emulator; the alarm now has its own notification group.
 - **The alarm was too quiet for a locked phone.** In a WebView, Web Audio plays as _media_. The native alarm uses the alarm stream, so it rings on silent.
-- **A stale warning after allowing notifications.** The system permission dialog doesn't send the app to the background, so the "re-check when visible" logic never ran. Para Po now re-checks right after the dialog. Found on the emulator.
+- **A stale warning after allowing notifications.** The system permission dialog doesn't send the app to the background, so the "re-check when visible" logic never ran. Gising now re-checks right after the dialog. Found on the emulator.
 - **The map flew back to where the ride started** when the card changed height at the end of a trip, re-applying an old "centre here" request. Re-framing for layout changes now only applies to a request made moments ago.
 - **No map credit offline.** MapLibre only shows a map source's credit after the source loads, so with no signal the OpenStreetMap credit would vanish. It's now always shown.
 - **The WebView couldn't read a map file inside the APK.** Capacitor's local server answers a range request with the rest of the file ([capacitor#8371](https://github.com/ionic-team/capacitor/issues/8371)), which breaks a 38 MB map read in pieces. A small native plugin reads the pieces instead: offset and length in, bytes out. The file is stored uncompressed in the APK, so it's read in place and never unpacked.

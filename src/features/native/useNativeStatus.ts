@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { NativeStatus, ParaPoPlugin } from '../../services/native/paraPo'
 
 /**
- * The Android app's permission and battery state. Re-checked whenever Para Po
+ * The Android app's permission and battery state. Re-checked whenever Gising
  * comes back to the foreground (e.g. after the rider changes a setting), and
  * on request (e.g. after a permission dialog, which doesn't background it).
  */

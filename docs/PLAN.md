@@ -1,8 +1,8 @@
-# Para Po: Build Plan
+# Gising (formerly Para Po): Build Plan
 
 > Your stop, never missed.
 
-This is the living plan for Para Po, a web-based destination alarm (PWA) for jeepney, bus and train commuters in the Philippines. It is updated at the end of every milestone.
+This is the living plan for Gising (called Para Po until M14), a web-based destination alarm (PWA) for jeepney, bus and train commuters in the Philippines. It is updated at the end of every milestone.
 
 - **Live:** https://para-po-alpha.vercel.app/
 - **Demo ride (no travel needed):** https://para-po-alpha.vercel.app/?sim=edsa&speed=10
@@ -25,6 +25,7 @@ This is the living plan for Para Po, a web-based destination alarm (PWA) for jee
 | M11 Android-first, minimalist redesign         | ✅ Done: Samsung field test pending |
 | M12 Protomaps map (MapLibre, self-hosted file) | ✅ Done: Samsung check pending      |
 | M13 Offline map in the app, new logo           | ✅ Done: Samsung check pending      |
+| M14 Renamed to Gising                          | ✅ Done: release pending            |
 
 ## Goals and constraints
 
@@ -313,6 +314,18 @@ The map works without data, and the logo matches the monochrome + amber design f
   - v1.3.0 APK (45 MB) on GitHub Releases, signed with the same key; on the emulator it installed over the published 1.2.0 and showed street detail offline in an area 1.2.0 had never loaded.
 - [ ] **Waiting on you:** install v1.3.0 on the Samsung; turn on airplane mode and check the map still shows streets, and that the new icon looks right on your home screen.
 
+### ✅ M14: Renamed to Gising
+
+"Gising" ("Wake up!") is what a seatmate says when you've dozed off near your stop; it's shorter and easier to own than "Para Po".
+
+- [x] **R1 rename:**
+  - everything a person sees: the app name, the alarm ("Gising!"), notifications, Settings and permission hints, the diagnostics header, the website title, the README;
+  - kept on purpose: the package ID `io.github.lorredo.parapo` (a new one would install as a separate app and drop everyone's settings), the saved-settings and search-cache keys, the ride-log format id, and internal names (`ParaPoPlugin`, CSS and map-layer ids);
+  - the repo and the website URL stay as they are for now: 1.2.0 apps stream the map from `para-po-alpha.vercel.app`;
+  - new screenshots from the emulator (On the way, the alarm waking a locked phone, Settings in light and dark) and a new demo GIF;
+  - version 1.4.0; 395 unit tests and 18 e2e tests pass.
+- [ ] **Waiting on you:** say "release it" to publish v1.4.0 (`gising-1.4.0.apk`), then update the portfolio entry.
+
 ## Stretch features (after the MVP)
 
 - Saved favourite destinations (IndexedDB)
@@ -406,6 +419,8 @@ Choices made during the build, and why.
 | M12  | Re-frame a just-picked stop when the map changes size                                     | Found on the emulator: the map framed the stop while the keyboard was still open, then grew when it closed, leaving the stop under the search bar.                                                                                                                                  |
 | M13  | Put the map file in the APK, read through our own native plugin                           | Offline is what commuters need (tunnels, no load). The WebView can't fetch it from the APK because of capacitor#8371, but a plugin reading in place has no such problem. A 45 MB APK is fine for a sideloaded download; a map refresh now ships with an app release.                |
 | M13  | Keep serving the map file from the website                                                | The web preview reads it, and 1.2.0 apps stream from it.                                                                                                                                                                                                                            |
+| M14  | Rename to Gising, keep the package ID and storage keys                                    | A new package ID would make 1.4.0 a separate app with none of the user's settings. Users never see the ID.                                                                                                                                                                          |
+| M14  | The alarm says "Gising!" instead of "Para po!"                                            | It's the app's name and exactly what the alarm is for.                                                                                                                                                                                                                              |
 
 ## Risks and mitigations
 
@@ -449,7 +464,8 @@ Run everything with: `npm run lint && npm run typecheck && npm run coverage && n
   - (Before M11: Deep Navy `#0B3C5D`, Signal Red, Route Teal and Warm Paper.)
 - **Logo (since M13):** the "arrival ring": an ink line (your ride) reaching an ink ring with a dot (the alert circle around your stop), on an amber rounded square. Before M13 it was a navy map pin with a bell and sound waves.
 - **Font:** Plus Jakarta Sans, bundled with the app so it works offline.
-- **Voice:** friendly and polite, English with light Filipino ("Para po!", "Ingat!").
+- **Name (since M14):** Gising, "Wake up!". Before M14 it was Para Po.
+- **Voice:** friendly and polite, English with light Filipino ("Gising!", "Ingat!").
 
 ## Open questions
 

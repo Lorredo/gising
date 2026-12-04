@@ -1,9 +1,9 @@
 import { registerPlugin } from '@capacitor/core'
 
-/** Para Po's own Android plugin (android/app/.../ParaPoPlugin.java). */
+/** Gising's own Android plugin (android/app/.../ParaPoPlugin.java). */
 export type NativeStatus = {
   notificationsGranted: boolean
-  /** Battery set to "Unrestricted" for Para Po. */
+  /** Battery set to "Unrestricted" for Gising. */
   batteryUnrestricted: boolean
   /** Android 14+: may show the alarm full screen over the lock screen. */
   fullScreenIntentAllowed: boolean

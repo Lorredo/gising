@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 /*
- * Para Po's design tokens: neutral greys plus one accent.
+ * Gising's design tokens: neutral greys plus one accent.
  *
  * - Amber (from the app icon) is the only colour, and it's reserved for what
  *   matters: the main action, the stop pin and its radius, and the alarm.
@@ -48,7 +48,7 @@
 }
 
 /*
- * Para Po brand tokens.
+ * Gising brand tokens.
  * Signal Red is reserved for the alarm state so it always means "now".
  */
 @theme {

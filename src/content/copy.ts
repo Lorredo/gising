@@ -3,7 +3,7 @@
  * can be added later without touching components.
  */
 export const copy = {
-  appName: 'Para Po',
+  appName: 'Gising',
   tagline: 'Your stop, never missed.',
   map: {
     label: 'Map. Tap to set your stop.',
@@ -51,7 +51,7 @@ export const copy = {
     errors: {
       'permission-denied': {
         title: 'Location is blocked',
-        body: 'Allow it in Settings › Apps › Para Po › Permissions › Location, then try again.',
+        body: 'Allow it in Settings › Apps › Gising › Permissions › Location, then try again.',
       },
     },
   },
@@ -73,10 +73,10 @@ export const copy = {
     yourStop: 'your stop',
     toGo: 'to go',
     watching:
-      "Watching. You can lock your phone; just don't swipe Para Po away.",
+      "Watching. You can lock your phone; just don't swipe Gising away.",
     watchingPreview: 'Watching your ride.',
     startedNear: (name: string) =>
-      `You're already near ${name}. Para Po will ring after you move away and come back.`,
+      `You're already near ${name}. Gising will ring after you move away and come back.`,
     gpsStale: 'No GPS update for 30 seconds. The distance may be out of date.',
     poorAccuracy: (meters: number) =>
       `GPS accuracy is poor (±${meters} m). Waiting for a better reading.`,
@@ -93,7 +93,7 @@ export const copy = {
   tripIntro: {
     title: 'Before your first trip',
     lockOk:
-      "Lock your phone if you like. Para Po keeps watching; just don't swipe it away from recent apps.",
+      "Lock your phone if you like. Gising keeps watching; just don't swipe it away from recent apps.",
     volume: 'It rings at alarm volume, even on silent.',
     permissions:
       'Next, allow location and notifications. Your location never leaves your phone.',
@@ -101,8 +101,8 @@ export const copy = {
     cancel: 'Not now',
   },
   status: {
-    alarmSetup: 'Para Po may not be able to ring. Check Phone setup.',
-    batteryTip: 'For reliable alarms, let Para Po run without battery limits.',
+    alarmSetup: 'Gising may not be able to ring. Check Phone setup.',
+    batteryTip: 'For reliable alarms, let Gising run without battery limits.',
     fix: 'Fix',
     offline:
       "You're offline. GPS and the alarm still work; the map and search need a connection.",
@@ -131,7 +131,7 @@ export const copy = {
     fullScreenHint: "Wakes the screen when it's time to get off.",
     battery: 'Unrestricted battery',
     batteryHint:
-      'Keeps Para Po running in your pocket. On Samsung, also keep it out of Sleeping apps.',
+      'Keeps Gising running in your pocket. On Samsung, also keep it out of Sleeping apps.',
     on: 'On',
     fix: 'Fix',
     fixWhat: (what: string) => `Fix: ${what}`,
@@ -142,7 +142,7 @@ export const copy = {
     exitDemoHint: 'Go back to real GPS.',
     help: 'Help and testing',
     about: 'About',
-    version: (version: string) => `Para Po ${version}`,
+    version: (version: string) => `Gising ${version}`,
     source: 'Source code on GitHub',
     credits:
       'Map © Protomaps · data © OpenStreetMap contributors. Search by Nominatim. Made in the Philippines.',
@@ -167,7 +167,7 @@ export const copy = {
   sound: {
     label: 'Sound',
     playing: 'Playing',
-    volumeHint: "Turn your volume up. Para Po can't change it for you.",
+    volumeHint: "Turn your volume up. Gising can't change it for you.",
     unsupported: "This browser can't play alarm sounds.",
     ringtones: {
       jeepney: 'Jeepney beep',
@@ -177,7 +177,7 @@ export const copy = {
     },
   },
   alarm: {
-    title: 'Para po!',
+    title: 'Gising!',
     body: {
       arrived: "You're near your stop.",
       passed: 'You may have just passed your stop.',

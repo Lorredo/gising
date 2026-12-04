@@ -1,7 +1,7 @@
 import type { NativeStatus } from '../../services/native/paraPo'
 
 /**
- * A plain-text summary of what Para Po can see about the phone and the trip,
+ * A plain-text summary of what Gising can see about the phone and the trip,
  * for testers to paste into a message. Deliberately contains no location:
  * no coordinates, no stop name.
  */
@@ -26,7 +26,7 @@ const yesNo = (value: boolean) => (value ? 'yes' : 'no')
 
 export function buildDiagnostics(d: DiagnosticsInput, now: number): string {
   const lines = [
-    `Para Po ${d.version} (${d.platform})`,
+    `Gising ${d.version} (${d.platform})`,
     `Time: ${new Date(now).toISOString()}`,
   ]
   const fixAgeS =

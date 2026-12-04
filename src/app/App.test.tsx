@@ -162,10 +162,10 @@ afterEach(() => {
 })
 
 describe('App', () => {
-  it('is titled Para Po, for screen readers', () => {
+  it('is titled Gising, for screen readers', () => {
     renderApp()
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Para Po' }),
+      screen.getByRole('heading', { level: 1, name: 'Gising' }),
     ).toBeInTheDocument()
   })
 
@@ -363,13 +363,13 @@ describe('App', () => {
         within(settings).getByRole('button', { name: /Test alarm/ }),
       )
 
-      const dialog = screen.getByRole('alertdialog', { name: 'Para po!' })
+      const dialog = screen.getByRole('alertdialog', { name: 'Gising!' })
       expect(dialog).toHaveAccessibleDescription(copy.alarm.body.test)
       expect(audio.unlock).toHaveBeenCalled()
       expect(audio.play).toHaveBeenCalledWith('jeepney', {
         loop: true,
         crescendo: false,
-        notification: { title: 'Para po!', body: copy.alarm.body.test },
+        notification: { title: 'Gising!', body: copy.alarm.body.test },
       })
       expect(vibration.start).toHaveBeenCalled()
       // No snooze on a test, and Settings behind it is unreachable.
@@ -446,7 +446,7 @@ describe('App', () => {
       // Android 13+: the trip and alarm notifications need permission.
       expect(nativeApi.requestNotifications).toHaveBeenCalled()
       expect(gps.provider.start).toHaveBeenCalled()
-      // The permission dialog doesn't background the app, so Para Po checks
+      // The permission dialog doesn't background the app, so Gising checks
       // the answer itself.
       await waitFor(() => expect(nativeApi.status).toHaveBeenCalledTimes(2))
 
@@ -472,12 +472,12 @@ describe('App', () => {
 
       ride(290)
       ride(280)
-      const dialog = screen.getByRole('alertdialog', { name: 'Para po!' })
+      const dialog = screen.getByRole('alertdialog', { name: 'Gising!' })
       expect(dialog).toHaveAccessibleDescription(copy.alarm.body.arrived)
       expect(audio.play).toHaveBeenLastCalledWith('jeepney', {
         loop: true,
         crescendo: true,
-        notification: { title: 'Para po!', body: copy.alarm.body.arrived },
+        notification: { title: 'Gising!', body: copy.alarm.body.arrived },
       })
       expect(vibration.start).toHaveBeenCalled()
 
@@ -602,7 +602,7 @@ describe('App', () => {
       fireEvent.click(screen.getByRole('button', { name: copy.trip.start }))
       expect(
         screen
-          .getByRole('heading', { level: 1, name: 'Para Po' })
+          .getByRole('heading', { level: 1, name: 'Gising' })
           .closest('[inert]'),
       ).not.toBeNull()
       fireEvent.click(
@@ -682,7 +682,7 @@ describe('App', () => {
         )
         expect(downloads).toHaveLength(1)
         expect(downloads[0]).toMatch(
-          /^para-po-ride-\d{4}-\d{2}-\d{2}-\d{4}\.json$/,
+          /^gising-ride-\d{4}-\d{2}-\d{2}-\d{4}\.json$/,
         )
         expect(createObjectURL.mock.calls[0]![0].type).toBe('application/json')
 
@@ -733,7 +733,7 @@ describe('App', () => {
       ).toHaveFocus()
       expect(
         screen
-          .getByRole('heading', { level: 1, name: 'Para Po' })
+          .getByRole('heading', { level: 1, name: 'Gising' })
           .closest('[inert]'),
       ).not.toBeNull()
       expect(
@@ -758,7 +758,7 @@ describe('App', () => {
     })
 
     it('flags an alarm problem on the map, and Fix leads to the right switch', async () => {
-      // After the first trip, when Para Po has asked for permissions.
+      // After the first trip, when Gising has asked for permissions.
       const settingsStore = createMemoryStore()
       settingsStore.write(SETTINGS_KEY, { introSeen: true })
       const { nativeApi } = renderApp({

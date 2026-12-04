@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 /**
- * Para Po used to be an installable PWA with a caching service worker at
+ * Gising used to be an installable PWA with a caching service worker at
  * /sw.js. The production build now ships a worker at the same address that
  * unregisters itself and deletes the caches, so old installs load the
  * current site. Runs against `vite preview` (a production build).

@@ -15,6 +15,7 @@ import type { LatLng } from './types'
  * fixtures, so real commutes keep checking the "when to ring" logic.
  */
 
+// Named before the app was renamed to Gising; kept so older logs still load.
 export const RIDE_LOG_FORMAT = 'para-po-ride-log'
 export const RIDE_LOG_VERSION = 1
 
@@ -106,7 +107,7 @@ export class RideLogError extends Error {}
 /** Checks a file really is a ride log before trusting it. */
 export function parseRideLog(data: unknown): RideLog {
   const fail = (why: string): never => {
-    throw new RideLogError(`Not a valid Para Po ride log: ${why}`)
+    throw new RideLogError(`Not a valid Gising ride log: ${why}`)
   }
   if (typeof data !== 'object' || data === null) return fail('not an object')
   const log = data as Partial<RideLog>

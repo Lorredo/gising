@@ -69,7 +69,7 @@ test('test alarm plays real Web Audio, vibrates, and stops', async ({
   await openSettings(page)
 
   await page.getByRole('button', { name: /Test alarm/ }).click()
-  const dialog = page.getByRole('alertdialog', { name: 'Para po!' })
+  const dialog = page.getByRole('alertdialog', { name: 'Gising!' })
   await expect(dialog).toBeVisible()
   await expect(dialog).toContainText('This is how your alarm will sound.')
   await expect(dialog.getByRole('button', { name: 'Done' })).toBeFocused()

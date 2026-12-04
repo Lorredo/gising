@@ -1,6 +1,6 @@
 # Recorded rides
 
-Real trips recorded with Para Po's ride recorder (Settings › Help and testing ›
+Real trips recorded with Gising's ride recorder (Settings › Help and testing ›
 "Save a GPS log of my next trip"). Each file here is replayed by
 `src/lib/geo/rideFixtures.test.ts` on every test run:
 

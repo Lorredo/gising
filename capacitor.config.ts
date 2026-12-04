@@ -12,11 +12,11 @@ const { version } = JSON.parse(readFileSync('./package.json', 'utf8')) as {
 const config: CapacitorConfig = {
   // Permanent once released: it identifies the app on every phone.
   appId: 'io.github.lorredo.parapo',
-  appName: 'Para Po',
+  appName: 'Gising',
   webDir: 'dist',
   // OpenStreetMap's tile and Nominatim policies ask apps to identify
   // themselves. Inside the app the Referer is just "https://localhost".
-  appendUserAgent: `ParaPo/${version} (+https://github.com/Lorredo/para-po)`,
+  appendUserAgent: `Gising/${version} (+https://github.com/Lorredo/para-po)`,
   backgroundColor: '#0B3C5D',
   android: {
     // Required by @capacitor-community/background-geolocation: without it,

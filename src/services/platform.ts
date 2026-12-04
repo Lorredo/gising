@@ -1,7 +1,7 @@
 import { Capacitor } from '@capacitor/core'
 
 /**
- * Para Po is an Android app. The same code also runs in a browser as a
+ * Gising is an Android app. The same code also runs in a browser as a
  * preview for people who haven't installed it: there it only plays the demo
  * ride (no real GPS, no background tracking, no install).
  */

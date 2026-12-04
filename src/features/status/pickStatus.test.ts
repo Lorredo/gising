@@ -53,7 +53,7 @@ describe('pickStatus', () => {
     ).toEqual({ kind: 'location-error', error: 'permission-denied' })
   })
 
-  it('expects permissions to be off until Para Po has asked for them', () => {
+  it('expects permissions to be off until Gising has asked for them', () => {
     expect(
       kind({
         native: { ...ALL_GOOD_STATUS, notificationsGranted: false },

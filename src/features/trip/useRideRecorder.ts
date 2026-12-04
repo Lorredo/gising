@@ -81,9 +81,9 @@ export function useRideRecorder(
   }
 }
 
-/** e.g. "para-po-ride-2026-12-01-0815.json" (local time). */
+/** e.g. "gising-ride-2026-12-01-0815.json" (local time). */
 export function rideLogFilename(log: RideLog): string {
   const d = new Date(log.recordedAt)
   const pad = (n: number) => String(n).padStart(2, '0')
-  return `para-po-ride-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.json`
+  return `gising-ride-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.json`
 }

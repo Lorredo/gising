@@ -6,7 +6,7 @@ const NOW = 1_764_000_000_000
 const BASE: DiagnosticsInput = {
   version: '1.0.0',
   platform: 'android',
-  userAgent: 'Mozilla/5.0 ... ParaPo/1.0.0',
+  userAgent: 'Mozilla/5.0 ... Gising/1.0.0',
   native: {
     notificationsGranted: true,
     batteryUnrestricted: false,
@@ -31,7 +31,7 @@ const BASE: DiagnosticsInput = {
 describe('buildDiagnostics', () => {
   it('summarises the phone, permissions and trip', () => {
     const text = buildDiagnostics(BASE, NOW)
-    expect(text).toContain('Para Po 1.0.0 (android)')
+    expect(text).toContain('Gising 1.0.0 (android)')
     expect(text).toContain('Device: samsung SM-A556E, Android 15 (SDK 35)')
     expect(text).toContain('Full-screen alarms allowed: yes')
     expect(text).toContain('Battery unrestricted: no')

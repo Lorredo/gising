@@ -14,15 +14,15 @@ import type {
 /**
  * Android: GPS from a location foreground service, so readings keep coming
  * with the screen off or while using other apps. Android shows a persistent
- * notification while it runs; that's what keeps Para Po alive.
+ * notification while it runs; that's what keeps Gising alive.
  */
 
 export const BackgroundGeolocation =
   registerPlugin<BackgroundGeolocationPlugin>('BackgroundGeolocation')
 
 export const NOTIFICATION = {
-  title: 'Para Po is watching for your stop',
-  message: "It will ring when you're close. Don't swipe Para Po away.",
+  title: 'Gising is watching for your stop',
+  message: "It will ring when you're close. Don't swipe Gising away.",
 }
 
 export function toFix(location: Location): LocationFix {

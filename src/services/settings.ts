@@ -22,6 +22,7 @@ export type Settings = {
   batteryTipDismissed: boolean
 }
 
+// Keeps its pre-rename name (the app was Para Po) so updates keep settings.
 export const SETTINGS_KEY = 'para-po:settings:v1'
 
 export const DEFAULT_SETTINGS: Settings = {

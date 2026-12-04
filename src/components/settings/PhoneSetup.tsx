@@ -12,7 +12,7 @@ type PhoneSetupProps = {
 
 /**
  * The Android settings the alarm depends on, each either ticked or with a
- * button straight to the right system screen. Re-checked when Para Po comes
+ * button straight to the right system screen. Re-checked when Gising comes
  * back to the foreground (useNativeStatus).
  */
 export function PhoneSetup({

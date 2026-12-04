@@ -119,7 +119,7 @@ type AppProps = {
   settingsStore?: KeyValueStore
   /** The Android app, or the browser preview (demo ride only). */
   mode?: AppMode
-  /** Para Po's Android plugin; absent in the preview. */
+  /** Gising's Android plugin; absent in the preview. */
   nativeApi?: ParaPoPlugin | undefined
   backButton?: BackButton
   /** Leaves the page (for the demo ride switch). Injected in tests. */

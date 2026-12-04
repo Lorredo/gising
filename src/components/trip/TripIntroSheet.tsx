@@ -11,7 +11,7 @@ type TripIntroSheetProps = {
 }
 
 /**
- * Shown before the first trip only: Para Po keeps working with the screen
+ * Shown before the first trip only: Gising keeps working with the screen
  * locked as long as it isn't swiped away, and it asks for permissions next.
  */
 export function TripIntroSheet({ onStart, onCancel }: TripIntroSheetProps) {

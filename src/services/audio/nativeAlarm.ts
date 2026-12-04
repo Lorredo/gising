@@ -29,7 +29,7 @@ export function createNativeAlarm(
         .startAlarm({
           ringtone: id,
           crescendo,
-          title: notification?.title ?? 'Para po!',
+          title: notification?.title ?? 'Gising!',
           body: notification?.body ?? "You're near your stop.",
         })
         .catch(() => {

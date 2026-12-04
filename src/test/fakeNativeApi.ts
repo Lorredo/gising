@@ -12,7 +12,7 @@ export const ALL_GOOD_STATUS: NativeStatus = {
   model: 'SM-A556E',
 }
 
-/** Para Po's Android plugin, faked: every permission granted by default. */
+/** Gising's Android plugin, faked: every permission granted by default. */
 export function createFakeNativeApi(status: Partial<NativeStatus> = {}) {
   return {
     requestNotifications: vi.fn(async () => ({ granted: true })),

@@ -41,7 +41,7 @@ test('demo ride: the alarm rings by itself at Ayala', async ({ page }) => {
     page.getByRole('group', { name: 'Alert me within' }),
   ).toHaveCount(0)
 
-  const alarm = page.getByRole('alertdialog', { name: 'Para po!' })
+  const alarm = page.getByRole('alertdialog', { name: 'Gising!' })
   await expect(alarm).toBeVisible({ timeout: 20_000 })
   await expect(alarm).toContainText("You're near your stop.")
   await expect(alarm).toContainText(/Ayala · \d+ m away/)
@@ -60,7 +60,7 @@ test('snooze, then End trip: it stays quiet', async ({ page }) => {
   await prepare(page)
   await rideToAyala(page)
 
-  const alarm = page.getByRole('alertdialog', { name: 'Para po!' })
+  const alarm = page.getByRole('alertdialog', { name: 'Gising!' })
   await expect(alarm).toBeVisible({ timeout: 20_000 })
   await alarm.getByRole('button', { name: 'Snooze 1 min' }).click()
   await expect(

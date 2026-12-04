@@ -1,9 +1,9 @@
 import { App as CapacitorApp } from '@capacitor/app'
 
 /**
- * Android's back button (or back gesture). Once Para Po listens for it,
+ * Android's back button (or back gesture). Once Gising listens for it,
  * Android no longer handles it, so the app decides: close whatever is open,
- * or, with nothing open, send Para Po to the background like Home would.
+ * or, with nothing open, send Gising to the background like Home would.
  * It never ends a trip.
  */
 export type BackButton = {

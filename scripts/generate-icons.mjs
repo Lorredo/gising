@@ -1,5 +1,5 @@
 /**
- * Renders the Para Po logo to every icon the web app and the Android app
+ * Renders the Gising logo to every icon the web app and the Android app
  * need. Uses Playwright's Chromium (already a dev dependency).
  *
  *   npm run icons

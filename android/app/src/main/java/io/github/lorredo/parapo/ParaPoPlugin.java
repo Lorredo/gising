@@ -35,13 +35,13 @@ import com.getcapacitor.annotation.PermissionCallback;
 import java.io.IOException;
 
 /**
- * Para Po's own native bits: notification permission (Android 13+), a status
+ * Gising's own native bits: notification permission (Android 13+), a status
  * report for the in-app diagnostics, a shortcut to the app's settings, and
  * the alarm itself.
  *
  * The alarm rings like a clock alarm: alarm volume (so it rings in silent and
  * vibrate mode), vibration, and a full-screen notification that wakes the
- * screen and shows Para Po over the lock screen, where "I'm getting off"
+ * screen and shows Gising over the lock screen, where "I'm getting off"
  * works without unlocking.
  */
 @CapacitorPlugin(
@@ -121,7 +121,7 @@ public class ParaPoPlugin extends Plugin {
         call.resolve(result);
     }
 
-    /** Opens Para Po's page in Android Settings (battery, permissions). */
+    /** Opens Gising's page in Android Settings (battery, permissions). */
     @PluginMethod
     public void openAppSettings(PluginCall call) {
         Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
@@ -132,7 +132,7 @@ public class ParaPoPlugin extends Plugin {
     }
 
     /**
-     * Android 14+: opens the "full-screen notifications" switch for Para Po,
+     * Android 14+: opens the "full-screen notifications" switch for Gising,
      * which lets the alarm wake the screen. Sideloaded apps start without it.
      */
     @PluginMethod
@@ -156,7 +156,7 @@ public class ParaPoPlugin extends Plugin {
     @PluginMethod
     public void startAlarm(PluginCall call) {
         String ringtone = call.getString("ringtone", "jeepney");
-        String title = call.getString("title", "Para po!");
+        String title = call.getString("title", "Gising!");
         String body = call.getString("body", "You're near your stop.");
         boolean crescendo = Boolean.TRUE.equals(call.getBoolean("crescendo", true));
         Context context = getContext();
@@ -281,12 +281,12 @@ public class ParaPoPlugin extends Plugin {
             // launch the full-screen intent (found on an Android 16 emulator).
             .setGroup(ALARM_GROUP)
             .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_ALL)
-            // Wakes the screen and opens Para Po over the lock screen.
+            // Wakes the screen and opens Gising over the lock screen.
             .setFullScreenIntent(pending, true);
         manager.notify(ALARM_NOTIFICATION_ID, builder.build());
     }
 
-    /** While ringing, Para Po may appear over the lock screen and wake it. */
+    /** While ringing, Gising may appear over the lock screen and wake it. */
     private void showOverLockScreen(final boolean show) {
         final Activity activity = getActivity();
         if (activity == null) return;

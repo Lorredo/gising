@@ -17,7 +17,7 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     tailwindcss(),
-    // Para Po used to be an installable PWA. It's an Android app now, and
+    // Gising used to be an installable PWA. It's an Android app now, and
     // the website is only a preview. This ships a service worker that
     // unregisters itself and deletes its caches, so phones that installed
     // the old PWA load the current site instead of a stale cached copy.

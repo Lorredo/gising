@@ -1,6 +1,6 @@
 # Map data
 
-Para Po's street map is a [Protomaps](https://protomaps.com) vector-tile basemap: OpenStreetMap data packed into one [PMTiles](https://docs.protomaps.com/pmtiles/) file. The map reads it in small pieces with HTTP range requests, so there is no tile server.
+Gising's street map is a [Protomaps](https://protomaps.com) vector-tile basemap: OpenStreetMap data packed into one [PMTiles](https://docs.protomaps.com/pmtiles/) file. The map reads it in small pieces with HTTP range requests, so there is no tile server.
 
 |           |                                                                                       |
 | --------- | ------------------------------------------------------------------------------------- |

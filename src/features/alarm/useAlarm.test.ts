@@ -34,7 +34,7 @@ describe('useAlarm', () => {
     expect(audio.play).toHaveBeenCalledWith('jeepney', {
       loop: true,
       crescendo: true,
-      notification: { title: 'Para po!', body: "You're near your stop." },
+      notification: { title: 'Gising!', body: "You're near your stop." },
     })
     expect(vibration.start).toHaveBeenCalled()
   })
@@ -46,7 +46,7 @@ describe('useAlarm', () => {
       loop: true,
       crescendo: false,
       notification: {
-        title: 'Para po!',
+        title: 'Gising!',
         body: 'This is how your alarm will sound.',
       },
     })

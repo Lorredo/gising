@@ -28,14 +28,14 @@ describe('createNativeAlarm', () => {
       loop: true,
       crescendo: true,
       notification: {
-        title: 'Para po!',
+        title: 'Gising!',
         body: 'You may have just passed your stop.',
       },
     })
     expect(plugin.startAlarm).toHaveBeenCalledWith({
       ringtone: 'bell',
       crescendo: true,
-      title: 'Para po!',
+      title: 'Gising!',
       body: 'You may have just passed your stop.',
     })
     expect(web.play).not.toHaveBeenCalled()
@@ -46,7 +46,7 @@ describe('createNativeAlarm', () => {
     const { plugin, audio } = setup()
     audio.play('jeepney')
     expect(plugin.startAlarm).toHaveBeenCalledWith(
-      expect.objectContaining({ title: 'Para po!', crescendo: false }),
+      expect.objectContaining({ title: 'Gising!', crescendo: false }),
     )
   })
 
