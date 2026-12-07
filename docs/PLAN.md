@@ -350,7 +350,7 @@ A rider reported that with the screen off and Gising in the background, it didn'
   - after unfreezing, the alarm screen showed with a single sound;
   - "I'm getting off" stopped it, released the wake lock, and it didn't ring again.
 - [ ] **Samsung check:** a real ride with the screen off; Battery for Gising set to "Unrestricted".
-- Version 1.4.1.
+- [x] **Release:** v1.4.1 (`gising-1.4.1.apk`, SHA-256 `27027c59…af1c`) on GitHub Releases, signed with the same key; it installs over 1.4.0 and keeps settings.
 
 ## Stretch features (after the MVP)
 
