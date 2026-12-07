@@ -32,6 +32,7 @@ import {
   rideLogFilename,
   useRideRecorder,
 } from '../features/trip/useRideRecorder'
+import { useNativeTripGuard } from '../features/trip/useNativeTripGuard'
 import { useTrip } from '../features/trip/useTrip'
 import { haversineM } from '../lib/geo/distance'
 import type { LatLng } from '../lib/geo/types'
@@ -235,6 +236,22 @@ export default function App({
     tripActiveRef.current = trip.isActive
   }, [trip.isActive])
   const tripActive = trip.phase === 'active'
+
+  // Screen off on a real phone: the native side keeps watching for the stop.
+  const alarmStatus = alarm.state.status
+  const { isActive: isTripActive } = trip
+  const handleNativeRing = useCallback(() => {
+    if (isTripActive() && alarmStatus !== 'ringing') handleAlarm('arrived')
+  }, [isTripActive, alarmStatus, handleAlarm])
+  useNativeTripGuard({
+    nativeApi,
+    enabled: !source.sim,
+    active: tripActive,
+    destination,
+    radiusM,
+    ringtoneId,
+    onRing: handleNativeRing,
+  })
 
   const handleLocate = useCallback(() => {
     setFollowing(true)

@@ -160,6 +160,7 @@ Things found and fixed by testing; each is in the [decisions log](docs/PLAN.md#d
 - **The WebView couldn't read a map file inside the APK.** Capacitor's local server answers a range request with the rest of the file ([capacitor#8371](https://github.com/ionic-team/capacitor/issues/8371)), which breaks a 38 MB map read in pieces. A small native plugin reads the pieces instead: offset and length in, bytes out. The file is stored uncompressed in the APK, so it's read in place and never unpacked.
 - **Picking a search result hid the stop under the search bar.** The map framed the stop while the keyboard was still open, then grew when it closed. A just-picked stop is now re-framed when the map changes size. Found on the emulator.
 - **Screen-off testing without travelling.** In the app, the demo ride also runs the location foreground service, so the whole locked-screen path (tracking, ringing, waking) can be tested on an emulator with `adb`.
+- **It didn't ring with the screen off on a real phone** (1.4.1). GPS kept coming from the native service, but the stop check lived in the WebView's JavaScript, which barely runs once the CPU deep-sleeps. The emulator never sleeps, so every test passed. Gising now holds a wake lock during a trip, and a simple native stop check rings even if the WebView is asleep. Proved on an emulator by freezing the WebView's process with the screen off.
 - **A config typo silently blocked a deploy.** A unit test now validates `vercel.json` the way Vercel does.
 
 ## Testing

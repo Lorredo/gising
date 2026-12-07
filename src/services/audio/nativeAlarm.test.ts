@@ -13,6 +13,9 @@ function setup({ failStart = false } = {}) {
       if (failStart) throw new Error('no sound')
     }),
     stopAlarm: vi.fn(async () => {}),
+    armTrip: vi.fn(),
+    disarmTrip: vi.fn(),
+    addListener: vi.fn(),
   } satisfies ParaPoPlugin
   const web = createFakeAudio()
   const native = createNativeAlarm(plugin, web.audio)

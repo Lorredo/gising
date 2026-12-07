@@ -497,6 +497,42 @@ describe('App', () => {
       ).toBeInTheDocument()
     })
 
+    it('screen off: the native stop check is armed for the trip, and its ring shows the alarm once', async () => {
+      const { audio, nativeApi, ride } = renderApp()
+      tapMap()
+      startTrip()
+      expect(nativeApi.armTrip).toHaveBeenCalledWith(
+        expect.objectContaining({ lat: TAPPED.lat, lng: TAPPED.lng }),
+      )
+      await act(() => Promise.resolve())
+
+      act(() => nativeApi.fireTripAlarm())
+      const dialog = screen.getByRole('alertdialog', { name: 'Gising!' })
+      expect(dialog).toHaveAccessibleDescription(copy.alarm.body.arrived)
+      expect(audio.play).toHaveBeenCalledTimes(1)
+
+      // The WebView wakes and its own geofence agrees: no second alarm.
+      act(() => nativeApi.fireTripAlarm())
+      expect(audio.play).toHaveBeenCalledTimes(1)
+      ride(900)
+      expect(screen.getByRole('alertdialog')).toBeVisible()
+
+      fireEvent.click(
+        within(dialog).getByRole('button', { name: copy.alarm.stop }),
+      )
+      expect(nativeApi.disarmTrip).toHaveBeenCalled()
+    })
+
+    it('a native ring after the trip ended is ignored', async () => {
+      const { nativeApi } = renderApp()
+      tapMap()
+      startTrip()
+      await act(() => Promise.resolve())
+      fireEvent.click(screen.getByRole('button', { name: copy.trip.end }))
+      act(() => nativeApi.fireTripAlarm())
+      expect(screen.queryByRole('alertdialog')).toBeNull()
+    })
+
     it('says so honestly when the stop was passed between readings', () => {
       const { ride } = renderApp()
       tapMap()

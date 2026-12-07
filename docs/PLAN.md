@@ -26,6 +26,7 @@ This is the living plan for Gising (called Para Po until M14), a web-based desti
 | M12 Protomaps map (MapLibre, self-hosted file) | ✅ Done: Samsung check pending      |
 | M13 Offline map in the app, new logo           | ✅ Done: Samsung check pending      |
 | M14 Renamed to Gising                          | ✅ Done                             |
+| M15 Rings with the screen off on a real phone  | ✅ Done: Samsung check pending      |
 
 ## Goals and constraints
 
@@ -330,6 +331,27 @@ The map works without data, and the logo matches the monochrome + amber design f
   - the website is now `gising.vercel.app` (Vercel project renamed to `gising`);
   - `para-po-alpha.vercel.app` stays on the project and serves the same site, because 1.2.0 apps stream the map from it; links in the app, README and portfolio point at the new addresses.
 
+### ✅ M15: Rings with the screen off on a real phone
+
+A rider reported that with the screen off and Gising in the background, it didn't ring at the stop. The tracking kept going, but the stop check didn't:
+
+- **Why:** GPS comes from a native foreground service, but the stop check (the geofence) ran only in the WebView's JavaScript. With the screen off, a real phone deep-sleeps the CPU right after each reading, so the JavaScript barely ran and the alarm never started. The emulator never deep-sleeps, which is why every screen-off test passed.
+- [x] **A wake lock for the trip:** `armTrip` holds a partial wake lock (`gising:trip`, 4 h safety timeout) until the trip ends, so the JavaScript geofence keeps running with the screen off.
+- [x] **A native stop check:** `ParaPoPlugin` listens to the same readings the location service already broadcasts, with no second GPS request. It ignores readings less accurate than 100 m, arms after one reading outside the radius, rings after 2 readings in a row inside it, then tells the app (`tripAlarm`) to show the alarm screen. It is deliberately simpler than the JavaScript geofence and only a backstop.
+- [x] **No double alarm:** ringing again with the same ringtone keeps the sound going, and the app ignores a native ring when the alarm already shows or the trip has ended.
+- [x] **Only real trips:** a demo ride never arms the native check.
+- [x] **Tests:**
+  - `useNativeTripGuard` (arm, disarm, re-arm when the stop or radius changes, no demo, no preview);
+  - two App tests;
+  - JVM tests for the native rule (`StopWatchTest`), now run in CI;
+  - 407 unit tests and 18 e2e tests pass.
+- [x] **Emulator proof:** trip started, app sent to the background, the WebView renderer frozen with `kill -STOP`, screen off, battery unplugged; driving into the radius with `adb emu geo fix`:
+  - the native check rang (`Native stop check: near the stop, ringing` in logcat), woke the screen and played at alarm volume;
+  - after unfreezing, the alarm screen showed with a single sound;
+  - "I'm getting off" stopped it, released the wake lock, and it didn't ring again.
+- [ ] **Samsung check:** a real ride with the screen off; Battery for Gising set to "Unrestricted".
+- Version 1.4.1.
+
 ## Stretch features (after the MVP)
 
 - Saved favourite destinations (IndexedDB)
@@ -426,6 +448,8 @@ Choices made during the build, and why.
 | M14  | Rename to Gising, keep the package ID and storage keys                                    | A new package ID would make 1.4.0 a separate app with none of the user's settings. Users never see the ID.                                                                                                                                                                          |
 | M14  | The alarm says "Gising!" instead of "Para po!"                                            | It's the app's name and exactly what the alarm is for.                                                                                                                                                                                                                              |
 | M14  | New repo and website addresses, but keep `para-po-alpha.vercel.app` as a second domain    | GitHub redirects the old repo URL by itself; Vercel doesn't, and 1.2.0 apps fetch the map from the old address with range requests, so it keeps serving the site instead of redirecting.                                                                                            |
+| M15  | Hold a partial wake lock for the whole trip                                               | The JavaScript geofence (passed-stop detection, watchdog, ride log) needs CPU with the screen off. The battery cost is small next to GPS every second.                                                                                                                              |
+| M15  | Add a simple native stop check as a backstop, not a full native port of the geofence      | It rings even if the WebView can't run. Reusing the location service's broadcast avoids a second GPS request; keeping it simple avoids two complex geofences that can disagree.                                                                                                     |
 
 ## Risks and mitigations
 
@@ -435,7 +459,7 @@ Choices made during the build, and why.
 | False alarms                          | 2 consecutive readings inside the radius; reject stale readings; snooze rings again only while the trip is still on.                                        |
 | Missing the stop (fast ride, gaps)    | Passed-stop detection; lost-signal warning; 30 s watchdog.                                                                                                  |
 | Permission denied                     | Explain first; step-by-step help to unblock; search and the map still work.                                                                                 |
-| Screen lock and background throttling | Can't be fixed on the web. Wake lock, clear explainers, a banner on return, and an honest README.                                                           |
+| Screen lock and background throttling | Can't be fixed on the web. In the app (M15): a partial wake lock for the trip and a native stop check that rings even if the WebView is asleep.             |
 | iOS limits                            | No vibration; wake lock needs Safari 16.4+ and was unreliable in home-screen mode before iOS 18.4; no install prompt; the silent switch can mute web audio. |
 | Audio unlock                          | Unlock inside the Start tap; preview button; "turn your volume up" hint (web pages can't change system volume).                                             |
 | OSM tiles or Nominatim unavailable    | CARTO tiles ready as a one-line switch; Photon as a search fallback.                                                                                        |
